@@ -1,0 +1,175 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    min-height: 100vh;
+    background: #111111;
+    color:white;
+    font-family: Arial,sans-serif;
+    background-image: url("assets/wallpaper.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+#search-form{
+    position: absolute;
+    top: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(520px,85vw);
+}
+
+#search-input {
+   width: 100%;
+   padding: 14px 22px;
+   border: 1px solid #ffffff30;
+   border-radius: 30px;
+   background: #00000040;
+   backdrop-filter: blur(12px);
+   color: white;
+   font-size: 15px;
+   outline: none;
+}
+
+#search-input::placeholder {
+    color: #ffffffb3;
+}
+
+#search-input:focus {
+    border-color: #ffffff90;
+}
+
+#clock-widget {
+    position: absolute;
+    top: 40%;
+    right: 8%;
+    text-align: right;
+}
+
+#clock {
+    font-size: 64px;
+    font-weight: 300;
+}
+
+#date {
+    font-size: 16px;
+    opacity: 0.85;
+}
+
+#shortcuts-widget {
+    position: absolute;
+    top: calc(8% + 65px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+#shortcuts-list {
+    display: flex;
+    gap: 16px;
+}
+
+#shortcuts-list:empty {
+    display: none;
+}
+
+#add-shortcut {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+#add-shortcut:hover {
+    opacity: 1;
+}
+
+#shortcut-dialog {
+    margin: auto;
+    width: min(360px, 90vw);
+    padding: 28px;
+    border: 1px solid #ffffff30;
+    border-radius: 24px;
+    background: #111111aa;
+    backdrop-filter: blur(24px);
+    color: white;
+}
+
+#shortcut-dialog::backdrop {
+    background: #00000050;
+}
+
+#shortcut-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#shortcut-form h2{
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+
+    #shortcut-form input {
+        padding: 12px 16px;
+        border: 1px solid #ffffff30;
+        border-radius: 12px;
+        background: #ffffff15;
+        color: white;
+        font-size: 14px;
+        outline: none;
+    }
+
+
+#shortcut-form input:focus {
+    border-color: #ffffff90;
+}
+
+.dialog-actions{
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.dialog-actions button {
+    font-size: 14px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 12px;
+    background: #ffffff20;
+    color: white;
+    cursor: pointer;
+}
+
+.dialog-actions button:hover {
+    background: #ffffff35;
+}
+
+.dialog-actions button[type="submit"] {
+    background: white;
+    color: #111111;
+}
+
+#shortcut-form input::placeholder {
+    color: #ffffff99;
+}
+
+.shortcut img{
+    width: 32px;
+    height: 32px;
+    transition: transform 0.2s;
+}
+
+.shortcut:hover img {
+    transform: scale(1.1);
+}
