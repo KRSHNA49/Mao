@@ -72,6 +72,10 @@ body{
 #shortcuts-list {
     display: flex;
     gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 75vw;
+
 }
 
 #shortcuts-list:empty {
@@ -172,4 +176,30 @@ body{
 
 .shortcut:hover img {
     transform: scale(1.1);
+}
+.shortcut.dragging {
+    opacity: 0.4;
+}
+
+.shortcut.drag-over {
+    outline: 2px solid white;
+    outline-offset: 5px;
+    border-radius: 8px;
+}
+
+.bright {
+    color: #181818
+}
+
+.bright #search-input {
+    background: #ffffff80;
+    color: black;
+}
+
+.bright #add-shortcut {
+    color: black;
+}
+
+.bright #search-input::placeholder {
+    color: #333;
 }

@@ -69,7 +69,7 @@ function saveShortcuts() {
 function renderShortcuts() {
     shortcutsList.replaceChildren();
     
-    shortcuts.forEach((shortcut) => {
+    shortcuts.forEach((shortcut, index) => {
     const link = document.createElement("a");
 
     link.href = shortcut.url;
@@ -89,7 +89,52 @@ function renderShortcuts() {
     icon.alt = shortcut.name;
 
     link.appendChild(icon);
+    link.draggable = true;
+    icon.draggable = false;
 
+    link.ondragstart = (e) => {
+        e.dataTransfer.setData("text/plain",index);
+        link.classList.add("dragging");
+    };
+
+    link.ondragend = () => {
+        link.classList.remove("dragging");
+    };
+
+    link.ondragover = (e) => {
+        e.preventDefault();
+        link.classList.add("drag-over");
+    };
+
+    link.ondragleave = () => {
+        link.classList.remove("drag-over");
+    };
+    
+    link.ondrop = (e) => {
+        e.preventDefault();
+        link.classList.remove("drag-over");
+    
+    const from = Number(e.dataTransfer.getData("text/plain"));
+
+    if (from === index || !Number.isInteger(from)) return;
+
+    const [item] = shortcuts.splice(from, 1);
+    shortcuts.splice(index, 0, item);
+
+    saveShortcuts();
+    renderShortcuts();
+    };
+
+
+    link.oncontextmenu = (e) =>{
+        e.preventDefault();
+
+        if (confirm("Remove shortcut?")) {
+            shortcuts.splice(index, 1);
+            saveShortcuts();
+            renderShortcuts();
+        }
+    }; 
 
     shortcutsList.appendChild(link);
     });
@@ -97,7 +142,7 @@ function renderShortcuts() {
 
 renderShortcuts();
 window.addEventListener("storage", (e) =>{
-    if (e.key === "shortcuts") {
+    if (e.key == "shortcuts") {
         shortcuts = JSON.parse(e.newValue || "[]");
         renderShortcuts();
     }
@@ -118,6 +163,10 @@ shortcutForm.addEventListener("submit", (event) => {
         return;
 }
 
+if (shortcuts.some(s => s.url === parsedUrl.href)) {
+    alert("Shortcut already exists");
+    return;
+}
 shortcuts.push({
     name: name,
     url: parsedUrl.href
@@ -130,3 +179,29 @@ shortcutForm.reset();
 dialog.close();
 
 });
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && !dialog.open &&
+        document.activeElement !== input) {
+            e.preventDefault();
+            input.focus();
+        }
+});
+
+const wallpaper = new Image();
+
+wallpaper.onload = () => {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    
+    canvas.width = canvas.height = 1;
+    ctx.drawImage(wallpaper, 0, 0, 1, 1);
+
+    const[r, g, b]=ctx.getImageData(0, 0, 1, 1).data;
+    const brightness = r * 0.299 + g * 0.587 + b * 0.114;
+
+    if(brightness > 150) {
+        document.body.classList.add("bright");
+    }
+};
+wallpaper.src = "assets/wallpaper.webp";
