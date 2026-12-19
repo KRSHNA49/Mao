@@ -252,3 +252,15 @@ window.addEventListener("storage", (e) =>  {
         applyDimming(e.newValue === "true");
     }
 });
+
+window.addEventListener("storage", (e) => {
+    if (e.key !== "wallpaper") return;
+
+    if (e.newValue) {
+        document.body.style.setProperty(
+            "--wallpaper", `url("${e.newValue}")`
+        );
+    } else {
+        document.body.style.removeProperty("--wallpaper");
+    }
+});
