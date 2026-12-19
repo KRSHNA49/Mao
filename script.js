@@ -200,8 +200,51 @@ wallpaper.onload = () => {
     const[r, g, b]=ctx.getImageData(0, 0, 1, 1).data;
     const brightness = r * 0.299 + g * 0.587 + b * 0.114;
 
-    if(brightness > 150) {
-        document.body.classList.add("bright");
-    }
+   document,body.classList.toggle("bright", brightness > 150);
 };
 wallpaper.src = "assets/wallpaper.webp";
+
+const settings = document.getElementById("settings-dialog");
+
+document.getElementById("settings-button").onclick = () => {
+    settings.showModal();
+};
+document.getElementById("close-settings").onclick =() => {
+    settings.close();
+};
+
+const wallpaperInput = document.getElementById("wallpaper-input");
+
+wallpaperInput.addEventListener("change", () => {
+    const file =wallpaperInput.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader ();
+
+    reader.onload = () => {
+          document.body.style.setProperty("--wallpaper", `url("${reader.result}")`);
+          wallpaper.src= reader.result;
+            try{
+                localStorage.setItem("wallpaper", reader.result);
+            } catch {
+                alert("wallpaper too large too save");
+            }
+          };
+
+ reader.readAsDataURL(file);
+});
+
+const savedWallpaper = localStorage.getItem("wallpaper");
+
+if (savedWallpaper) {
+    document.body.style.setProperty("--wallpaper", `url("${savedWallpaper}")`);
+    wallpaper.src = savedWallpaper;
+}
+
+document.getElementById("reset-wallpaper").onclick = () => {
+    localStorage.removeItem("wallpaper");
+    document.body.style.removeProperty("--wallpaper");
+    wallpaper.src ="assets/wallpaper.webp";
+    wallpaperInput.value = "";
+};
