@@ -3,7 +3,7 @@
     "name":"Mao",
     "version":"0.1.0",
     "description":"A minimal new tab.",
-    "permissions": ["search"],
+    "permissions": ["search","favicon"],
     "chrome_url_overrides":{
         "newtab":"index.html"
     }

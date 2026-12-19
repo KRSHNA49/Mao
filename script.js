@@ -79,7 +79,7 @@ function renderShortcuts() {
     const icon = document.createElement("img");
 
     const faviconUrl = new URL(
-        chrome.runtime.getURl("/_favicon/")
+        chrome.runtime.getURL("/_favicon/")
     );
 
     faviconUrl.searchParams.set("pageUrl", shortcut.url);
@@ -96,6 +96,12 @@ function renderShortcuts() {
 }
 
 renderShortcuts();
+window.addEventListener("storage", (e) =>{
+    if (e.key === "shortcuts") {
+        shortcuts = JSON.parse(e.newValue || "[]");
+        renderShortcuts();
+    }
+});
 
 shortcutForm.addEventListener("submit", (event) => {
     event.preventDefault();
