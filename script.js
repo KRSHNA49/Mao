@@ -188,22 +188,6 @@ document.addEventListener("keydown", (e) => {
         }
 });
 
-const wallpaper = new Image();
-
-wallpaper.onload = () => {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-    
-    canvas.width = canvas.height = 1;
-    ctx.drawImage(wallpaper, 0, 0, 1, 1);
-
-    const[r, g, b]=ctx.getImageData(0, 0, 1, 1).data;
-    const brightness = r * 0.299 + g * 0.587 + b * 0.114;
-
-   document,body.classList.toggle("bright", brightness > 150);
-};
-wallpaper.src = "assets/wallpaper.webp";
-
 const settings = document.getElementById("settings-dialog");
 
 document.getElementById("settings-button").onclick = () => {
@@ -224,7 +208,7 @@ wallpaperInput.addEventListener("change", () => {
 
     reader.onload = () => {
           document.body.style.setProperty("--wallpaper", `url("${reader.result}")`);
-          wallpaper.src= reader.result;
+   
             try{
                 localStorage.setItem("wallpaper", reader.result);
             } catch {
@@ -239,12 +223,32 @@ const savedWallpaper = localStorage.getItem("wallpaper");
 
 if (savedWallpaper) {
     document.body.style.setProperty("--wallpaper", `url("${savedWallpaper}")`);
-    wallpaper.src = savedWallpaper;
+    
 }
 
 document.getElementById("reset-wallpaper").onclick = () => {
     localStorage.removeItem("wallpaper");
     document.body.style.removeProperty("--wallpaper");
-    wallpaper.src ="assets/wallpaper.webp";
+
     wallpaperInput.value = "";
 };
+
+const dimToggle = document.getElementById("dim-wallpaper");
+
+function applyDimming(enabled) {
+    dimToggle.checked = enabled;
+    document.body.classList.toggle("dimmed", enabled);
+}
+
+applyDimming(localStorage.getItem("dimWallpaper") == "true");
+
+dimToggle.addEventListener("change", () => {
+    localStorage.setItem("dimWallpaper", dimToggle.checked);
+    applyDimming(dimToggle.checked);
+});
+
+window.addEventListener("storage", (e) =>  {
+    if (e.key === "dimWallpaper") {
+        applyDimming(e.newValue === "true");
+    }
+});
