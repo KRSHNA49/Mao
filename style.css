@@ -295,3 +295,58 @@ body.dimmed {
  #settings-dialog button {
     transition: background 0.2s ease;
  }
+
+ body.editing #clock-widget,
+ body.editing #search-form,
+ body.editing #shortcuts-widget {
+    outline: 1px dashed #ffffff80;
+    outline-offset: 8px;
+    border-radius: 12px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+body.editing #clock-widget *,
+body.editing #search-form *,
+body.editing #shortcuts-widget * {
+    pointer-events: none;
+}
+
+body.editing #settings-button {
+    display: none;
+}
+
+#done-layout {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111111aa;
+    backdrop-filter: blur(20px);
+    color: white;
+    border: 1px solid #ffffff40;
+    border-radius: 20px;
+    padding: 10px 25px;
+    cursor: pointer;
+    z-index: 100;
+}
+
+#done-layout:hover {
+    background: #333;
+}
+
+#clock-widget,
+#shortcuts-widget {
+    width: max-content;
+    max-width: 95vw;
+}
+
+body.editing .moving {
+    opacity: 0.8;
+    z-index: 10;
+}
+
+
+
+

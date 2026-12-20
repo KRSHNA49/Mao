@@ -194,15 +194,20 @@ dialog.close();
 });
 
 document.addEventListener("keydown", (e) => {
-    if (e.key === "/" &&
+    if(editing) {
+        if (e.key === "Escape") {
+            finishEditing();
+        }
+        return;
+    }
+if (e.key === "/" &&
     !dialog.open &&
     !settings.open &&
     !form.hidden &&
-    document.activeElement !== input) {    
-
-    e.preventDefault();
-    input.focus();
- }
+    document.activeElement !== input) {
+        e.preventDefault();
+        input.focus();
+    }     
 });
 
 const settings = document.getElementById("settings-dialog");
@@ -456,3 +461,78 @@ window.addEventListener("storage", (e) => {
     }
 });
 
+const editLayout = document.getElementById("edit-layout");
+const doneLayout = document.getElementById("done-layout");
+const resetLayout = document.getElementById("reset-layout");
+const clockWidget = document.getElementById("clock-widget");
+
+const widgets = [clockWidget, form, shortcutsWidget];
+
+let editing = false;
+
+editLayout.addEventListener("click", () =>{
+    editing = true;
+    settings.close();
+
+    document.body.classList.add("editing");
+    doneLayout.hidden = false;
+});
+
+
+doneLayout.addEventListener("click", finishEditing);
+
+let activeWidget =null;
+let offsetX = 0;
+let offsetY = 0;
+
+widgets.forEach((widget) =>{
+    widget.addEventListener("pointerdown", (e) => {
+        if (!editing || e.button !== 0 || !e.isPrimary) return;
+
+        activeWidget = widget;
+
+        const box = widget.getBoundingClientRect();
+
+        offsetX = e.clientX - box.left;
+        offsetY = e.clientY - box.top;
+
+        widget.classList.add("moving");
+        widget.setPointerCapture(e.pointerId);
+    });
+});
+
+document.addEventListener("pointermove", (e) => {
+    if (!activeWidget || !editing || !e.isPrimary) return;
+
+    let x =e.clientX - offsetX;
+    let y =e.clientY - offsetY;
+
+const maxX = window.innerWidth - activeWidget.offsetWidth;
+const maxY = window.innerHeight - activeWidget.offsetHeight;
+
+x = Math.max(0, Math.min(x, maxX));
+y = Math.max(0, Math.min(y, maxY));
+
+activeWidget.style.left = x + "px";
+activeWidget.style.top = y + "px";
+activeWidget.style.right = "auto";
+activeWidget.style.transform ="none";
+});
+
+function stopDragging() {
+    if (!activeWidget) return;
+
+    activeWidget.classList.remove("moving");
+    activeWidget = null;
+}
+
+document.addEventListener("pointerup", stopDragging);
+document.addEventListener("pointercancel", stopDragging);
+
+function finishEditing() {
+    stopDragging();
+    editing = false;
+
+    document.body.classList.remove("editing");
+    doneLayout.hidden =true;
+}
