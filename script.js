@@ -11,13 +11,15 @@ form.addEventListener("submit", (event) => {
         });
     }
 });
-
+const clockFormat =  document.getElementById("clock-format");
+clockFormat.value = localStorage.getItem("clockFormat") ?? "24";
 function updateClock() {
     const now = new Date();
 
     const time = now.toLocaleTimeString("en-GB", {
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
+        hour12: clockFormat.value === "12"
     });
 
     const date = now.toLocaleDateString("en-GB", {
@@ -33,6 +35,17 @@ function updateClock() {
 
 updateClock();
 setInterval(updateClock, 1000);
+clockFormat.addEventListener("change", () => {
+    localStorage.setItem("clockFormat", clockFormat.value);
+    updateClock();
+});
+
+window.addEventListener("storage", (e) => {
+    if (e.key === "clockFormat") {
+        clockFormat.value = e.newValue ?? "24";
+        updateClock();
+    }
+});
 
 const dialog = document.getElementById("shortcut-dialog");
 
