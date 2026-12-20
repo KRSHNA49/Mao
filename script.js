@@ -264,3 +264,34 @@ window.addEventListener("storage", (e) => {
         document.body.style.removeProperty("--wallpaper");
     }
 });
+
+const dimIntensity = document.getElementById("dim-intensity");
+
+function applyDimIntensity(value) {
+    dimIntensity.value = value;
+
+    document.body.style.setProperty(
+        "--dim-intensity",
+        value / 100
+    );
+}
+
+applyDimIntensity(
+    localStorage.getItem("dimIntensity") ?? 30
+
+);
+ 
+dimIntensity.addEventListener("input", () => {
+    applyDimIntensity(dimIntensity.value);
+
+    localStorage.setItem(
+        "dimIntensity",
+        dimIntensity.value
+    );
+});
+
+window.addEventListener("storage", (e) => {
+    if (e.key === "dimIntensity") {
+        applyDimIntensity(e.newValue ?? 30);
+    }
+});
