@@ -389,3 +389,31 @@ window.addEventListener("storage", (e) => {
         applyClockSize(e.newValue ?? 64);
     }
 });
+
+const showClock = document.getElementById("show-clock");
+const showDate = document.getElementById("show-date");
+
+function applyVisibility() {
+    document.getElementById("clock").hidden = !showClock.checked;
+    document.getElementById("date").hidden = !showDate.checked;
+    localStorage.setItem("showClock", showClock.checked);
+    localStorage.setItem("showDate", showDate.checked);
+}
+
+showClock.addEventListener("change", applyVisibility);
+showDate.addEventListener("change", applyVisibility);
+
+showClock.checked = localStorage.getItem("showClock") !== "false";
+showDate.checked = localStorage.getItem("showDate") !== "false";
+
+applyVisibility();
+
+window.addEventListener("storage", (e) => {
+    if (e.key === "showClock" || e.key === "showDate") {
+        showClock.checked = localStorage.getItem("showClock") !== "false";
+        showDate.checked = localStorage.getItem("showDate") !== "false";
+     applyVisibility();
+    }
+});
+
+
