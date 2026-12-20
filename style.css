@@ -234,14 +234,14 @@ body.dimmed {
     background: #ffffff35;
 }
 
-label[for="dim-wallpaper"] {
+#settings-dialog label:has(input[type="checkbox"]) {
     display: flex;
     align-items: center;
     gap: 10px;
     cursor: pointer;
 }
 
-#dim-wallpaper {
+#settings-dialog input[type="checkbox"] {
     accent-color: white;
     cursor: pointer;
 } 
@@ -255,7 +255,7 @@ label[for="dim-wallpaper"] {
     cursor: pointer;
  }
 
- 
+
  body.plain #search-input{
     background: #222;
     backdrop-filter: none;
@@ -266,11 +266,32 @@ label[for="dim-wallpaper"] {
     backdrop-filter: none;
  }
 
- #appearance {
+ #settings-dialog select {
     background: #222;
     color: white;
     padding: 8px;
     border: 1px solid #ffffff30;
     border-radius: 8px;
     cursor: pointer;
+ }
+
+ #shortcuts-widget[hidden],
+ #search-form[hidden] {
+    display: none;
+ }
+
+ #settings-dialog {
+    max-height: 85vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff40 transparent;
+ }
+
+ #settings-dialog select:hover {
+    background: #333;
+ }
+
+ #settings-dialog select,
+ #settings-dialog button {
+    transition: background 0.2s ease;
  }

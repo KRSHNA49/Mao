@@ -194,11 +194,15 @@ dialog.close();
 });
 
 document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && !dialog.open &&
-        document.activeElement !== input) {
-            e.preventDefault();
-            input.focus();
-        }
+    if (e.key === "/" &&
+    !dialog.open &&
+    !settings.open &&
+    !form.hidden &&
+    document.activeElement !== input) {    
+
+    e.preventDefault();
+    input.focus();
+ }
 });
 
 const settings = document.getElementById("settings-dialog");
@@ -416,4 +420,39 @@ window.addEventListener("storage", (e) => {
     }
 });
 
+const showSearch = document.getElementById("show-search");
+const showShortcuts = document.getElementById("show-shortcuts");
+const shortcutsWidget = document.getElementById("shortcuts-widget");
+
+function applyWidgetVisibility() {
+    form.hidden = !showSearch.checked;
+    shortcutsWidget.hidden = !showShortcuts.checked;
+}
+
+showSearch.checked = localStorage.getItem("showSearch") !=="false";
+showShortcuts.checked = localStorage.getItem("showShortcuts") !=="false";
+
+applyWidgetVisibility();
+
+showSearch.addEventListener("change", () => {
+    localStorage.setItem("showSearch", showSearch.checked);
+    applyWidgetVisibility();
+});
+
+showShortcuts.addEventListener("change", () => {
+    localStorage.setItem("showShortcuts", showShortcuts.checked);
+    applyWidgetVisibility();
+});
+
+window.addEventListener("storage", (e) => {
+    if (e.key === "showSearch") {
+        showSearch.checked = e.newValue !== "false";
+        applyWidgetVisibility();
+    }
+
+    if (e.key === "showShortcuts") {
+        showShortcuts.checked = e.newValue !== "false";
+        applyWidgetVisibility();
+    }
+});
 
