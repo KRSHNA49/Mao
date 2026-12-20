@@ -354,3 +354,25 @@ window.addEventListener("storage", (e) => {
     applyGlass();
    }
 });
+
+const clockSize = document.getElementById("clock-size");
+
+function applyClockSize(value) {
+    clockSize.value = value;
+    document.body.style.setProperty(
+        "--clock-size", value + "px"
+    );
+}
+
+applyClockSize(localStorage.getItem("clockSize") ?? 64);
+
+clockSize.addEventListener("input", () => {
+    applyClockSize(clockSize.value);
+    localStorage.setItem("clockSize", clockSize.value);
+});
+
+window.addEventListener("storage", (e) => {
+    if (e.key === "clockSize") {
+        applyClockSize(e.newValue ?? 64);
+    }
+});

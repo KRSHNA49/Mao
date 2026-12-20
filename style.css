@@ -51,7 +51,7 @@ body{
 }
 
 #clock {
-    font-size: 64px;
+    font-size: var(--clock-size, 64px);
     font-weight: 300;
 }
 
@@ -244,7 +244,9 @@ label[for="dim-wallpaper"] {
 #dim-wallpaper {
     accent-color: white;
     cursor: pointer;
-}
+} 
+
+ #clock-size,
  #dim-intensity,
     #glass-blur,
     #glass-opacity {
@@ -253,6 +255,7 @@ label[for="dim-wallpaper"] {
     cursor: pointer;
  }
 
+ 
  body.plain #search-input{
     background: #222;
     backdrop-filter: none;
