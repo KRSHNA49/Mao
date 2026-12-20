@@ -291,6 +291,7 @@ const dimIntensity = document.getElementById("dim-intensity");
 
 function applyDimIntensity(value) {
     dimIntensity.value = value;
+    document.getElementById("dim-value").textContent = dimIntensity.value + "%";
 
     document.body.style.setProperty(
         "--dim-intensity",
@@ -342,6 +343,8 @@ const glassBlur = document.getElementById("glass-blur");
 const glassOpacity = document.getElementById("glass-opacity");
 
 function applyGlass() {
+    document.getElementById("blur-value").textContent = glassBlur.value + "px";
+    document.getElementById("opacity-value").textContent = glassOpacity.value + "%";
     document.body.style.setProperty(
         "--glass-blur", glassBlur.value +"px"
     );
@@ -381,6 +384,7 @@ const clockSize = document.getElementById("clock-size");
 
 function applyClockSize(value) {
     clockSize.value = value;
+    document.getElementById("clock-value").textContent = clockSize.value + "px";
     document.body.style.setProperty(
         "--clock-size", value + "px"
     );

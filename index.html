@@ -74,7 +74,10 @@
                 Dim wallpaper
             </label>
 
-            <label for="dim-intensity">Dimming intensity</label>
+            <label for="dim-intensity">
+                Dimming intensity
+            <span id="dim-value"></span>
+            </label>
 
             <input
                   type="range"
@@ -85,7 +88,10 @@
                 >
                    <button id="reset-wallpaper">Reset wallpaper</button>
             <h3>Clock</h3>
-        <label for="clock-size">Clock size</label>
+        <label for="clock-size">
+            Clock size
+        <span id="clock-value"></span>
+        </label>
         <input type="range"
               id="clock-size"
               min="32"
@@ -121,7 +127,10 @@
             <option value="plain">Plain</option>
         </select>
 
-        <label for="glass-blur">Glass blur</label>
+        <label for="glass-blur">
+            Glass blur
+        <span id="blur-value"></span>
+        </label>
 
         <input type="range"
         id="glass-blur"
@@ -129,7 +138,11 @@
         max="40"
         value="12">
 
-        <label for="glass-opacity">Glass opacity</label>
+        <label for="glass-opacity">
+            Glass opacity
+        <span id="opacity-value"></span>    
+        </label>
+
 
         <input type="range"
               id="glass-opacity"
