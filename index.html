@@ -68,12 +68,34 @@
             <label for ="wallpaper-input">Wallpaper</label>
             <input type="file" id="wallpaper-input" accept="image/*">
 
+        <label for="appearance">Appearance</label>
+        <select id="appearance">
+            <option value="glass">Glass</option>
+            <option value="plain">Plain</option>
+        </select>
+
+        <label for="glass-blur">Glass blur</label>
+
+        <input type="range"
+        id="glass-blur"
+        min="0"
+        max="40"
+        value="12">
+
+        <label for="glass-opacity">Glass opacity</label>
+
+        <input type="range"
+              id="glass-opacity"
+              min="0"
+              max="100"
+              value="25">
+
             <label for="dim-wallpaper">
                 <input type="checkbox" id="dim-wallpaper">
                 Dim wallpaper
             </label>
 
-            <label for="dim-intensity">Dimmming intensity</label>
+            <label for="dim-intensity">Dimming intensity</label>
 
             <input
                   type="range"

@@ -295,3 +295,62 @@ window.addEventListener("storage", (e) => {
         applyDimIntensity(e.newValue ?? 30);
     }
 });
+
+const appearance = document.getElementById("appearance");
+
+function applyAppearance(mode) {
+    appearance.value = mode;
+    document.body.classList.toggle("plain", mode === "plain");
+}
+
+applyAppearance(localStorage.getItem("appearance") || "glass");
+
+appearance.addEventListener("change", () => {
+    applyAppearance(appearance.value);
+    localStorage.setItem("appearance", appearance.value);
+});
+
+window.addEventListener("storage", (e) => {
+    if (e.key === "appearance") {
+        applyAppearance(e.newValue || "glass");
+    }
+});
+
+const glassBlur = document.getElementById("glass-blur");
+const glassOpacity = document.getElementById("glass-opacity");
+
+function applyGlass() {
+    document.body.style.setProperty(
+        "--glass-blur", glassBlur.value +"px"
+    );
+    document.body.style.setProperty(
+        "--glass-opacity", glassOpacity.value / 100
+    );
+}
+
+glassBlur.value = localStorage.getItem("glassBlur") ?? 12;
+glassOpacity.value = localStorage.getItem("glassOpacity") ?? 25;
+
+applyGlass();
+
+glassBlur.addEventListener("input", () => {
+    localStorage.setItem("glassBlur", glassBlur.value);
+    applyGlass();
+});
+
+glassOpacity.addEventListener("input", () => {
+    localStorage.setItem("glassOpacity", glassOpacity.value);
+    applyGlass();
+});
+
+window.addEventListener("storage", (e) => {
+   if (e.key === "glassBlur") {
+    glassBlur.value = e.newValue ?? 12;
+    applyGlass();
+   }
+
+   if (e.key === "glassOpacity") {
+    glassOpacity.value = e.newValue ?? 25;
+    applyGlass();
+   }
+});

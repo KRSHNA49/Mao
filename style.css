@@ -28,8 +28,8 @@ body{
    padding: 14px 22px;
    border: 1px solid #ffffff30;
    border-radius: 30px;
-   background: #00000040;
-   backdrop-filter: blur(12px);
+   background: rgba( 0, 0, 0, var(--glass-opacity, 0.25));
+   backdrop-filter: blur(var(--glass-blur, 12px));
    color: white;
    font-size: 15px;
    outline: none;
@@ -245,8 +245,29 @@ label[for="dim-wallpaper"] {
     accent-color: white;
     cursor: pointer;
 }
- #dim-intensity {
+ #dim-intensity,
+    #glass-blur,
+    #glass-opacity {
     width: 100%;
     accent-color: white;
+    cursor: pointer;
+ }
+
+ body.plain #search-input{
+    background: #222;
+    backdrop-filter: none;
+ }
+
+ body.plain dialog {
+    background: #222;
+    backdrop-filter: none;
+ }
+
+ #appearance {
+    background: #222;
+    color: white;
+    padding: 8px;
+    border: 1px solid #ffffff30;
+    border-radius: 8px;
     cursor: pointer;
  }
