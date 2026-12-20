@@ -66,8 +66,25 @@
 
         <dialog id="settings-dialog">
             <h2>Settings</h2>
+            <h3>Wallpaper</h3>
             <label for ="wallpaper-input">Wallpaper</label>
             <input type="file" id="wallpaper-input" accept="image/*">
+            <label for="dim-wallpaper">
+                <input type="checkbox" id="dim-wallpaper">
+                Dim wallpaper
+            </label>
+
+            <label for="dim-intensity">Dimming intensity</label>
+
+            <input
+                  type="range"
+                  id="dim-intensity"
+                  min="0"
+                  max="80"
+                  value="30"
+                >
+                   <button id="reset-wallpaper">Reset wallpaper</button>
+            <h3>Clock</h3>
         <label for="clock-size">Clock size</label>
         <input type="range"
               id="clock-size"
@@ -78,7 +95,8 @@
         <select id="clock-format">
             <option value="24">24-hour</option>
             <option value="12">12-hour</option>
-        </select> 
+        </select>
+        <h3>Visibility</h3> 
         <label>
             <input type="checkbox" id="show-clock" checked>
             Show clock
@@ -96,6 +114,7 @@
             <input type="checkbox" id="show-shortcuts" checked>
             Show shortcuts
         </label>
+        <h3>Appearance</h3>
         <label for="appearance">Appearance</label>
         <select id="appearance">
             <option value="glass">Glass</option>
@@ -118,23 +137,10 @@
               max="100"
               value="25">
 
-            <label for="dim-wallpaper">
-                <input type="checkbox" id="dim-wallpaper">
-                Dim wallpaper
-            </label>
-
-            <label for="dim-intensity">Dimming intensity</label>
-
-            <input
-                  type="range"
-                  id="dim-intensity"
-                  min="0"
-                  max="80"
-                  value="30"
-                >
+            
+                <h3>Layout</h3>
                 <button id="edit-layout">Edit layout</button>
                 <button id="reset-layout">Reset layout</button>    
-             <button id="reset-wallpaper">Reset wallpaper</button>
             <button id="close-settings">Close</button>
         </dialog>
         <script src="script.js"></script>

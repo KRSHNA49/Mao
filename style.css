@@ -347,6 +347,56 @@ body.editing .moving {
     z-index: 10;
 }
 
+#settings-dialog h2 {
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
 
+#settings-dialog h3 {
+    font-size: 12px;
+    font-weight: 500;
+    color: #ffffffaa;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border-top: 1px solid #ffffff20;
+    padding-top: 18px;
+    margin-top: 8px;
+}
+
+#settings-dialog h3:first-of-type {
+    border-top: none;
+    padding-top: 0;
+}
+
+#settings-dialog label {
+    font-size: 14px;
+    color: #ffffffdd;
+}
+
+#settings-dialog #close-settings {
+    background: white;
+    color: #222;
+    font-weight: 500;
+    margin-top: 8px;
+}
+
+#settings-dialog #close-settings:hover {
+    background: #ddd;
+}
+
+#settings-dialog input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+}
+#settings-dialog label:has(span) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+#settings-dialog label span {
+    color: #ffffffaa;
+    font-size: 13px;
+}
 
 

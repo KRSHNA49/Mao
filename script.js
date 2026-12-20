@@ -519,12 +519,7 @@ activeWidget.style.right = "auto";
 activeWidget.style.transform ="none";
 });
 
-function stopDragging() {
-    if (!activeWidget) return;
 
-    activeWidget.classList.remove("moving");
-    activeWidget = null;
-}
 
 document.addEventListener("pointerup", stopDragging);
 document.addEventListener("pointercancel", stopDragging);
@@ -536,3 +531,91 @@ function finishEditing() {
     document.body.classList.remove("editing");
     doneLayout.hidden =true;
 }
+
+function savePosition(widget) {
+    const position = {
+        left: widget.style.left,
+        top:  widget.style.top
+    };
+    localStorage.setItem(
+        widget.id,
+        JSON.stringify(position)
+    );
+}
+
+function loadPosition(widget) {
+    const saved = localStorage.getItem(widget.id);
+
+    if (!saved) return;
+
+    const position =JSON.parse(saved);
+
+    widget.style.left = position.left;
+    widget.style.top = position.top;
+    widget.style.right = "auto";
+    widget.style.transform = "none";
+
+    keepInsideScreen(widget);
+}
+
+widgets.forEach((widget) => {
+    loadPosition(widget);
+});
+
+function stopDragging() {
+    if (!activeWidget) return;
+
+    if (activeWidget.style.left) {
+        savePosition(activeWidget);
+    }
+
+    activeWidget.classList.remove("moving");
+    activeWidget = null;
+}
+
+function resetPosition(widget) {
+    widget.style.left ="";
+    widget.style.top ="";
+    widget.style.right ="";
+    widget.style.transform="";
+}
+
+resetLayout.addEventListener("click", () => {
+    widgets.forEach((widget) => {
+        localStorage.removeItem(widget.id);
+        resetPosition(widget);
+    });
+});
+
+window.addEventListener("storage", (e) =>{
+    widgets.forEach((widget) => {
+        if (e.key !== widget.id) return;
+        if (e.newValue === null) {
+            resetPosition(widget);
+        } else {
+            loadPosition(widget);
+        }
+    });
+});
+
+function keepInsideScreen(widget) {
+    if (!widget.style.left || widget.hidden) return;
+
+    const box = widget.getBoundingClientRect();
+
+    const maxX = window.innerWidth - widget.offsetWidth;
+    const maxY = window.innerHeight - widget.offsetHeight;
+
+    const x = Math.max(0, Math.min(box.left, maxX));
+    const y = Math.max(0, Math.min(box.top, maxY));
+
+    widget.style.left = x + "px";
+    widget.style.top = y + "px";
+}
+
+window.addEventListener("resize", () => {
+    widgets.forEach((widget) => {
+        keepInsideScreen(widget);
+    });
+});
+
