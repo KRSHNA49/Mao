@@ -66,6 +66,14 @@
 
         <dialog id="settings-dialog">
             <h2>Settings</h2>
+            <nav id="settings-tabs">
+                <button data-tab="style" class="active">Style</button>
+                <button data-tab="clock">Clock</button>
+                <button data-tab="wallpaper">Wallpaper</button>
+                <button data-tab="shortcuts">Shortcuts</button>
+            </nav>
+            <div class="settings-section" data-section="wallpaper" hidden>
+            
             <h3>Wallpaper</h3>
             <label for ="wallpaper-input">Wallpaper</label>
             <input type="file" id="wallpaper-input" accept="image/*">
@@ -87,6 +95,8 @@
                   value="30"
                 >
                    <button id="reset-wallpaper">Reset wallpaper</button>
+                </div>
+                <div class="settings-section" data-section="clock" hidden>
             <h3>Clock</h3>
         <label for="clock-size">
             Clock size
@@ -102,6 +112,8 @@
             <option value="24">24-hour</option>
             <option value="12">12-hour</option>
         </select>
+        </div>
+        <div class="settings-section" data-section="style">
         <h3>Visibility</h3> 
         <label>
             <input type="checkbox" id="show-clock" checked>
@@ -120,6 +132,8 @@
             <input type="checkbox" id="show-shortcuts" checked>
             Show shortcuts
         </label>
+        </div>
+        <div class="settings-section" data-section="shortcuts" hidden>
         <h3>Shortcuts</h3>
         <label for="icon-style">Icon style</label>
 
@@ -128,7 +142,7 @@
             <option value="rounded">Rounded</option>
             <option value="circle">Circle</option>
         </select>
-        
+
         <label for="shortcut-size">
             Icon size
             <span id="size-value"></span>
@@ -158,6 +172,8 @@
         <input type="checkbox" id="show-names">
         Show shortcut names
     </label>
+    </div>
+    <div class="settings-section" data-section="style">
         <h3>Appearance</h3>
         <label for="appearance">Appearance</label>
         <select id="appearance">
@@ -169,7 +185,6 @@
             Glass blur
         <span id="blur-value"></span>
         </label>
-
         <input type="range"
         id="glass-blur"
         min="0"
@@ -192,6 +207,7 @@
                 <h3>Layout</h3>
                 <button id="edit-layout">Edit layout</button>
                 <button id="reset-layout">Reset layout</button>    
+            </div>
             <button id="close-settings">Close</button>
         </dialog>
         <script src="script.js"></script>

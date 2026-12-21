@@ -247,7 +247,29 @@ document.getElementById("settings-button").onclick = () => {
 };
 document.getElementById("close-settings").onclick =() => {
     settings.close();
-};
+}
+
+const tabs = document.querySelectorAll("#settings-tabs button");
+const sections = document.querySelectorAll(".settings-section");
+
+function changeTab(name) {
+    for (const tab of tabs) {
+        tab.classList.toggle("active", tab.dataset.tab === name);
+    }
+
+    for (const section of sections) {
+        section.hidden = section.dataset.section !== name;
+    }
+
+    settings.scrollTop = 0;
+} 
+
+for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+        changeTab(tab.dataset.tab);
+    });
+}
+
 
 const wallpaperInput = document.getElementById("wallpaper-input");
 

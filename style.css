@@ -237,6 +237,8 @@ body.dimmed {
 #settings-dialog label:has(input[type="checkbox"]) {
     display: flex;
     align-items: center;
+    flex-direction: row-reverse;
+    justify-content: space-between;
     gap: 10px;
     cursor: pointer;
 }
@@ -284,7 +286,13 @@ body.dimmed {
  }
 
  #settings-dialog {
-    max-height: 85vh;
+    position: fixed;
+    margin: auto 16px auto auto;
+    height: 90vh;
+    border-radius: 16px;
+    width: min(420px, 94vw);
+    padding: 24px;
+    max-height: 90vh;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: #ffffff40 transparent;
@@ -388,10 +396,6 @@ body.editing .moving {
     background: #ddd;
 }
 
-#settings-dialog input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-}
 #settings-dialog label:has(span) {
     display: flex;
     justify-content: space-between;
@@ -494,4 +498,69 @@ body.circle .shortcut img {
     border-radius: 50%;
 }
 
+#settings-tabs {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #ffffff20;
+    margin-bottom: 8px;
+    overflow-x: auto;
+}
+
+#settings-tabs button {
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: 10px 6px;
+    color: #ffffff99;
+    font-size: 14px;
+    border-bottom: 2px solid transparent;
+
+}
+
+#settings-tabs button:hover {
+    background: none;
+    color: white;
+}
+
+#settings-tabs button.active {
+    color: white;
+    border-bottom-color: white;
+}
+
+.settings-section:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+
+#settings-dialog input[type="checkbox"] {
+    appearance: none;
+    width: 34px;
+    height: 20px;
+    background: #555b65;
+    border-radius: 20px;
+    position: relative;
+    transition: background 0.2s;
+}
+
+#settings-dialog input[type="checkbox"]::before {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #191d24;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s;
+}
+
+#settings-dialog input[type="checkbox"]:checked {
+    background: #e5e7eb;
+}
+
+#settings-dialog input[type="checkbox"]:checked::before {
+    transform: translateX(14px);
+}
 
