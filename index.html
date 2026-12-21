@@ -121,7 +121,14 @@
             Show shortcuts
         </label>
         <h3>Shortcuts</h3>
+        <label for="icon-style">Icon style</label>
 
+        <select id="icon-style">
+            <option value="bare">Bare</option>
+            <option value="rounded">Rounded</option>
+            <option value="circle">Circle</option>
+        </select>
+        
         <label for="shortcut-size">
             Icon size
             <span id="size-value"></span>
@@ -143,6 +150,14 @@
     min="4"
     max="40"
     value="16">
+    <label>
+        <input type="checkbox" id="open-new-tab">
+        Open shortcuts in new tab
+    </label>
+    <label>
+        <input type="checkbox" id="show-names">
+        Show shortcut names
+    </label>
         <h3>Appearance</h3>
         <label for="appearance">Appearance</label>
         <select id="appearance">

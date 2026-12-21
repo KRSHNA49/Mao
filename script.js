@@ -67,6 +67,13 @@ const shortcutName = document.getElementById("shortcut-name");
 
 const shortcutUrl = document.getElementById("shortcut-url");
 const shortcutsList = document.getElementById("shortcuts-list");
+const openNewTab = document.getElementById("open-new-tab");
+
+openNewTab.checked = localStorage.getItem("openNewTab") === "true";
+
+const showNames = document.getElementById("show-names");
+
+showNames.checked = localStorage.getItem("showNames") === "true";   
 
 let shortcuts =JSON.parse(
     localStorage.getItem("shortcuts") || "[]"
@@ -88,6 +95,10 @@ function renderShortcuts() {
     link.href = shortcut.url;
     link.className = "shortcut";
     link.title = shortcut.name;
+    if (openNewTab.checked) {
+        link.target = "_blank";
+        link.rel = "noopener";
+    }
 
     const icon = document.createElement("img");
 
@@ -102,6 +113,11 @@ function renderShortcuts() {
     icon.alt = shortcut.name;
 
     link.appendChild(icon);
+    if (showNames.checked) {
+        const label = document.createElement("span");
+        label.textContent = shortcut.name;
+        link.appendChild(label);
+    }
     link.draggable = true;
     icon.draggable = false;
 
@@ -161,10 +177,18 @@ function renderShortcuts() {
 
 renderShortcuts();
 window.addEventListener("storage", (e) =>{
-    if (e.key == "shortcuts") {
+    if (e.key === "shortcuts") {
         shortcuts = JSON.parse(e.newValue || "[]");
         renderShortcuts();
     }
+    if (e.key === "openNewTab") {
+    openNewTab.checked = e.newValue ==="true";
+    renderShortcuts();
+}
+if (e.key === "showNames") {
+    showNames.checked = e.newValue === "true";
+    renderShortcuts();
+}
 });
 
 shortcutForm.addEventListener("submit", (event) => {
@@ -630,6 +654,7 @@ window.addEventListener("resize", () => {
 });
 const shortcutSize = document.getElementById("shortcut-size");
 const shortcutSpacing = document.getElementById("shortcut-spacing");
+const iconStyle = document.getElementById("icon-style");
 
 function applyShortcutStyle() {
     const size = shortcutSize.value + "px";
@@ -640,12 +665,15 @@ function applyShortcutStyle() {
 
     document.getElementById("size-value").textContent = size;
     document.getElementById("spacing-value").textContent = spacing;
+    document.body.classList.toggle("rounded", iconStyle.value === "rounded");
+    document.body.classList.toggle("circle", iconStyle.value === "circle");
 
     keepInsideScreen(shortcutsWidget);
 }
 
 shortcutSize.value = localStorage.getItem("shortcutSize") ?? 32;
 shortcutSpacing.value = localStorage.getItem("shortcutSpacing") ?? 16;
+iconStyle.value = localStorage.getItem("iconStyle") ?? "bare";
 
 applyShortcutStyle();
 
@@ -656,6 +684,10 @@ shortcutSize.addEventListener("input", () => {
 
 shortcutSpacing.addEventListener("input", () => {
     localStorage.setItem("shortcutSpacing", shortcutSpacing.value);
+    applyShortcutStyle();
+});
+iconStyle.addEventListener("change", () => {
+    localStorage.setItem("iconStyle", iconStyle.value);
     applyShortcutStyle();
 });
 
@@ -669,6 +701,19 @@ window.addEventListener("storage", (e) => {
         shortcutSpacing.value = e.newValue ?? 16;
         applyShortcutStyle();
     }
+    if (e.key === "iconStyle") {
+        iconStyle.value = e.newValue ?? "bare";
+        applyShortcutStyle();
+    }
+});
+openNewTab.addEventListener("change", () => {
+    localStorage.setItem("openNewTab", openNewTab.checked);
+    renderShortcuts();
+});
+
+showNames.addEventListener("change", () => {
+    localStorage.setItem("showNames", showNames.checked);
+    renderShortcuts();
 });
 
 
