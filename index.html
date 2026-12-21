@@ -77,6 +77,8 @@
             <h3>Wallpaper</h3>
             <label for ="wallpaper-input">Wallpaper</label>
             <input type="file" id="wallpaper-input" accept="image/*">
+            <h3>Saved wallpaper</h3>
+            <div id="wallpaper-gallery"></div>
             <label for="dim-wallpaper">
                 <input type="checkbox" id="dim-wallpaper">
                 Dim wallpaper
@@ -239,8 +241,21 @@
               min="0"
               max="100"
               value="25">
+    
+              <h3>Search bar</h3>
 
+              <label for="search-width">
+                Search width
+                <span id="width-value"></span>
+              </label>
             
+            <input type="range"
+            id="search-width"
+            min="250"
+            max="800"
+            step="10"
+            value="520">
+
                 <h3>Layout</h3>
                 <button id="edit-layout">Edit layout</button>
                 <button id="reset-layout">Reset layout</button>    

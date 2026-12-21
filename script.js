@@ -337,11 +337,31 @@ for (const tab of tabs) {
 
 
 const wallpaperInput = document.getElementById("wallpaper-input");
+const wallpaperGallery = document.getElementById("wallpaper-gallery");
+let db;
+const request = indexedDB.open("Mao", 1);
+
+request.onupgradeneeded = () => {
+    db = request.result;
+    db.createObjectStore("wallpapers", { autoIncrement: true });
+};
+
+request.onsuccess = () => {
+    db = request.result;
+    loadWallpaper();
+};
 
 wallpaperInput.addEventListener("change", () => {
     const file =wallpaperInput.files[0];
 
     if (!file) return;
+
+if (db) {
+    const transaction = db.transaction("wallpapers", "readwrite");
+    const store = transaction.objectStore("wallpapers");
+    store.add(file);
+    transaction.oncomplete =loadWallpaper;
+}
 
     const reader = new FileReader ();
 
@@ -357,6 +377,30 @@ wallpaperInput.addEventListener("change", () => {
 
  reader.readAsDataURL(file);
 });
+function loadWallpaper() {
+    const transaction = db.transaction("wallpapers");
+    const store = transaction.objectStore("wallpapers");
+    const images = store.getAll();
+
+    images.onsuccess = () => {
+wallpaperGallery.innerHTML = "";
+
+for (const file of images.result) {
+    const button = document.createElement("button");
+    const img = document.createElement("img");
+
+    img.src = URL.createObjectURL(file);
+    img.alt =file.name;
+
+    img.onload = () => {
+        URL.revokeObjectURL(img.src);
+    };
+
+    button.appendChild(img);
+    wallpaperGallery.appendChild(button);
+}
+    };
+}
 
 const savedWallpaper = localStorage.getItem("wallpaper");
 
@@ -553,6 +597,7 @@ const shortcutsWidget = document.getElementById("shortcuts-widget");
 function applyWidgetVisibility() {
     form.hidden = !showSearch.checked;
     shortcutsWidget.hidden = !showShortcuts.checked;
+    keepInsideScreen(form);
 }
 
 showSearch.checked = localStorage.getItem("showSearch") !=="false";
@@ -570,6 +615,23 @@ showShortcuts.addEventListener("change", () => {
     applyWidgetVisibility();
 });
 
+const searchWidth = document.getElementById("search-width");
+
+function applySearchWidth(value) {
+    searchWidth.value =value;
+    form.style.setProperty("--search-width", value + "px");
+    document.getElementById("width-value"). textContent = value + "px";
+    keepInsideScreen(form);
+}
+
+applySearchWidth(localStorage.getItem("searchWidth") ?? 520);
+
+searchWidth.addEventListener("input", () => {
+    applySearchWidth(searchWidth.value);
+    localStorage.setItem("searchWidth", searchWidth.value);
+});
+
+
 window.addEventListener("storage", (e) => {
     if (e.key === "showSearch") {
         showSearch.checked = e.newValue !== "false";
@@ -579,6 +641,10 @@ window.addEventListener("storage", (e) => {
     if (e.key === "showShortcuts") {
         showShortcuts.checked = e.newValue !== "false";
         applyWidgetVisibility();
+    }
+
+    if (e.key === "searchWidth") {
+        applySearchWidth(e.newValue ?? 520);
     }
 });
 
