@@ -106,7 +106,7 @@ function renderShortcuts() {
     icon.draggable = false;
 
     link.ondragstart = (e) => {
-        e.dataTransfer.setData("text/plain",index);
+        e.dataTransfer.setData("application/x-mao-shortcut",index);
         link.classList.add("dragging");
     };
 
@@ -127,9 +127,15 @@ function renderShortcuts() {
         e.preventDefault();
         link.classList.remove("drag-over");
     
-    const from = Number(e.dataTransfer.getData("text/plain"));
+    const data = e.dataTransfer.getData("application/x-mao-shortcut");
 
-    if (from === index || !Number.isInteger(from)) return;
+    if(!data) return;
+    const from = Number(data);
+
+    if(!Number.isInteger(from)) return;
+    if(from < 0 || from >= shortcuts.length) return;
+    if(from === index) return;
+
 
     const [item] = shortcuts.splice(from, 1);
     shortcuts.splice(index, 0, item);
@@ -622,4 +628,47 @@ window.addEventListener("resize", () => {
         keepInsideScreen(widget);
     });
 });
+const shortcutSize = document.getElementById("shortcut-size");
+const shortcutSpacing = document.getElementById("shortcut-spacing");
+
+function applyShortcutStyle() {
+    const size = shortcutSize.value + "px";
+    const spacing = shortcutSpacing.value + "px";
+
+    document.body.style.setProperty("--shortcut-size", size);
+    document.body.style.setProperty("--shortcut-spacing", spacing);
+
+    document.getElementById("size-value").textContent = size;
+    document.getElementById("spacing-value").textContent = spacing;
+
+    keepInsideScreen(shortcutsWidget);
+}
+
+shortcutSize.value = localStorage.getItem("shortcutSize") ?? 32;
+shortcutSpacing.value = localStorage.getItem("shortcutSpacing") ?? 16;
+
+applyShortcutStyle();
+
+shortcutSize.addEventListener("input", () => {
+    localStorage.setItem("shortcutSize", shortcutSize.value);
+    applyShortcutStyle();
+});
+
+shortcutSpacing.addEventListener("input", () => {
+    localStorage.setItem("shortcutSpacing", shortcutSpacing.value);
+    applyShortcutStyle();
+});
+
+window.addEventListener("storage", (e) => {
+    if (e.key === "shortcutSize") {
+        shortcutSize.value = e.newValue ?? 32;
+        applyShortcutStyle();
+    }
+
+    if(e.key === "shortcutSpacing") {
+        shortcutSpacing.value = e.newValue ?? 16;
+        applyShortcutStyle();
+    }
+});
+
 
