@@ -13,22 +13,33 @@ form.addEventListener("submit", (event) => {
 });
 const clockFormat =  document.getElementById("clock-format");
 clockFormat.value = localStorage.getItem("clockFormat") ?? "24";
+const showSeconds = document.getElementById("show-seconds");
+showSeconds.checked = localStorage.getItem("showSeconds") === "true";
+const dateFormat = document.getElementById("date-format");
+dateFormat.value = localStorage.getItem("dateFormat") ?? "full";
 function updateClock() {
     const now = new Date();
 
     const time = now.toLocaleTimeString("en-GB", {
         hour: "2-digit",
         minute: "2-digit",
+        second: showSeconds.checked ? "2-digit": undefined,
         hour12: clockFormat.value === "12"
     });
 
-    const date = now.toLocaleDateString("en-GB", {
-        weekday: "long",
-        day: "numeric",
-        month: "long"
+    let date;
 
-    });
+    if (dateFormat.value === "numeric") {
+        date = now.toLocaleDateString("en-GB");
+    } else {
+        const style = dateFormat.value === "short" ? "short" : "long";
 
+        date = now.toLocaleDateString("en-GB", {
+            weekday: style,
+            day: "numeric",
+            month: style
+        });
+    }
     document.getElementById("clock").textContent = time;
     document.getElementById("date").textContent = date;
 }
@@ -36,8 +47,44 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 clockFormat.addEventListener("change", () => {
+    
     localStorage.setItem("clockFormat", clockFormat.value);
     updateClock();
+});
+
+showSeconds.addEventListener("change", () => {
+        localStorage.setItem("showSeconds", showSeconds.checked);
+        updateClock();
+    }); 
+dateFormat.addEventListener("change", () => {
+    localStorage.setItem("dateFormat", dateFormat.value);
+    updateClock();
+});
+
+const clockFont = document.getElementById("clock-font");
+const clock     = document.getElementById("clock");
+
+clockFont.value = localStorage.getItem("clockFont") ?? "Arial, sans-serif";
+clock.style.fontFamily = clockFont.value;
+
+clockFont.addEventListener("change", () => {
+     clock.style.fontFamily = clockFont.value;
+     localStorage.setItem("clockFont", clockFont.value); 
+});
+
+const clockWeight = document.getElementById("clock-weight");
+
+function applyClockWeight(value) {
+    clockWeight.value = value;
+    clock.style.fontWeight = value;
+    document.getElementById("weight-value").textContent = value;
+}
+
+applyClockWeight(localStorage.getItem("clockWeight") ?? 300);
+
+clockWeight.addEventListener("input", () => {
+    applyClockWeight(clockWeight.value);
+    localStorage.setItem("clockWeight", clockWeight.value);
 });
 
 window.addEventListener("storage", (e) => {
@@ -45,6 +92,24 @@ window.addEventListener("storage", (e) => {
         clockFormat.value = e.newValue ?? "24";
         updateClock();
     }
+if (e.key === "showSeconds") {
+    showSeconds.checked = e.newValue === "true";
+    updateClock();
+}
+if (e.key === "dateFormat") {
+    dateFormat.value = e.newValue ?? "full";
+    updateClock();
+}
+
+ if (e.key === "clockFont") {
+    clockFont.value = e.newValue ?? "Arial, sans-serif";
+    clock.style.fontFamily = clockFont.value;
+ }
+
+ if (e.key === "clockWeight") {
+    applyClockWeight(e.newValue ?? 300);
+ }
+
 });
 
 const dialog = document.getElementById("shortcut-dialog");

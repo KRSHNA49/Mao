@@ -107,42 +107,78 @@
               min="32"
               max="120"
               value="64">
+              <div class="settings-row">
         <label for="clock-format">Clock format</label>  
         <select id="clock-format">
             <option value="24">24-hour</option>
             <option value="12">12-hour</option>
         </select>
         </div>
+        <label>
+            <input type="checkbox" id="show-seconds">
+            Show seconds
+        </label>
+        <div class="settings-row">
+            <label for="date-format">Date format</label>
+            <select id="date-format">
+                <option value="full">Full</option>
+                <option value="short">Short</option>
+                <option value="numeric">Numeric</option>
+            </select>
+        </div>
+       <div class="settings-row">
+        <label for="clock-font">Clock font</label>
+        <select id="clock-font">
+            <option value="Arial, sans-serif">Default</option>
+            <option value="serif">Serif</option>
+            <option value="monospace">Monospace</option>
+            <option value="system-ui">System</option>
+        </select>
+       </div>
+       <label for="clock-weight">
+        Font weight
+        <span id="weight-value"></span>
+       </label> 
+
+       <input type="range"
+       id="clock-weight"
+       min="100"
+       max="900"
+       step="100"
+       value="300">
+        </div>
         <div class="settings-section" data-section="style">
         <h3>Visibility</h3> 
+        <div class="visibility">
         <label>
             <input type="checkbox" id="show-clock" checked>
-            Show clock
+             clock
         </label>
         
         <label>
             <input type="checkbox" id="show-date" checked>
-            Show date
+             date
         </label>
         <label>
             <input type="checkbox" id="show-search" checked>
-            Show search bar
+             search bar
         </label>
         <label> 
             <input type="checkbox" id="show-shortcuts" checked>
-            Show shortcuts
+             shortcuts
         </label>
+        </div>
         </div>
         <div class="settings-section" data-section="shortcuts" hidden>
         <h3>Shortcuts</h3>
+        <div class="settings-row">
         <label for="icon-style">Icon style</label>
-
         <select id="icon-style">
             <option value="bare">Bare</option>
             <option value="rounded">Rounded</option>
             <option value="circle">Circle</option>
         </select>
-
+        </div>
         <label for="shortcut-size">
             Icon size
             <span id="size-value"></span>
@@ -175,12 +211,13 @@
     </div>
     <div class="settings-section" data-section="style">
         <h3>Appearance</h3>
+        <div class="settings-row">
         <label for="appearance">Appearance</label>
         <select id="appearance">
             <option value="glass">Glass</option>
             <option value="plain">Plain</option>
         </select>
-
+    </div>
         <label for="glass-blur">
             Glass blur
         <span id="blur-value"></span>
@@ -208,7 +245,7 @@
                 <button id="edit-layout">Edit layout</button>
                 <button id="reset-layout">Reset layout</button>    
             </div>
-            <button id="close-settings">Close</button>
+            <button id="close-settings" aria-label="Close settings">×</button>
         </dialog>
         <script src="script.js"></script>
     </body>

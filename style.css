@@ -252,6 +252,7 @@ body.dimmed {
 #shortcut-size,
 #shortcut-spacing,
  #clock-size,
+ #clock-weight,
  #dim-intensity,
     #glass-blur,
     #glass-opacity {
@@ -386,14 +387,19 @@ body.editing .moving {
 }
 
 #settings-dialog #close-settings {
-    background: white;
-    color: #222;
-    font-weight: 500;
-    margin-top: 8px;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: none;
+  border: none;
+  color: #ffffffaa;
+  font-size: 22px;
+  padding: 4px 8px;
 }
 
 #settings-dialog #close-settings:hover {
-    background: #ddd;
+   color: white;
+   background: #ffffff15;
 }
 
 #settings-dialog label:has(span) {
@@ -533,7 +539,29 @@ body.circle .shortcut img {
     gap: 12px;
 }
 
+.settings-row {
+    display:flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
 
+.settings-row select {
+    width: 50%;
+    min-width: 0;
+}
+
+.visibility {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+}
+
+@media (max-width: 420px) {
+    .visibility {
+        grid-template-columns: 1fr;
+    }
+}
 #settings-dialog input[type="checkbox"] {
     appearance: none;
     width: 34px;
