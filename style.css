@@ -34,7 +34,7 @@ body.wallpaper-ready {
    padding: 0 22px 0 46px;
    border: 1px solid #ffffff30;
    border-radius: 40px;
-   background: rgba( 0, 0, 0, var(--glass-opacity, 0.25));
+   background: rgba(0, 0, 0, var(--glass-opacity, 0.25));
    backdrop-filter: blur(var(--glass-blur, 12px));
    color: white;
    font-size: 15px;
@@ -60,11 +60,12 @@ body.wallpaper-ready {
 }
 
 #search-input::placeholder {
-    color: #ffffffb3;
+    color: #ffffffcc;
 }
 
 #search-input:focus {
-    border-color: #ffffff90;
+    border-color: #ffffffaa;
+    box-shadow: 0 0 0 3px #ffffff20;
 }
 
 #clock-widget {
@@ -496,7 +497,8 @@ dialog[open] {
 
 #search-input {
     transition: background 0.2s ease,
-                border-color 0.2s ease;
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
 }
 #add-shortcut {
     transition: opacity 0.2s ease,
