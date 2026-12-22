@@ -3,13 +3,30 @@ const input = document.getElementById("search-input");
 
 form.addEventListener("submit", (event) => {
     event.preventDefault();
+   
     const query = input.value.trim();
-    if (query) {
-        chrome.search.query({
-            text: query,
-            disposition: "CURRENT_TAB"
-        });
+
+    if (!query) return;
+
+    let address = query;
+
+    if (isNaN(query) && !query.includes("://")) {
+        address="https://" + query;
     }
+
+    const url = URL.parse(address);
+
+    if(url && query.includes(".") && url.hostname.includes(".") &&
+["http:", "https:"].includes(url.protocol) &&
+!url.username && !url.password) {
+    window.location.href = url.href;
+    return;
+}
+
+chrome.search.query({
+    text: query,
+    disposition: "CURRENT_TAB"
+ });
 });
 const clockFormat =  document.getElementById("clock-format");
 clockFormat.value = localStorage.getItem("clockFormat") ?? "24";
@@ -457,12 +474,45 @@ if (savedWallpaper) {
     
 }
 
+const wallpaperSliders = document.querySelectorAll(
+    'input[type="range"][id^="wallpaper-"]'
+);
+
+function applyWallpaperSlider(slider) {
+    let unit= "%";
+
+    if (slider.id === "wallpaper-blur") {
+        unit = "px";
+    }
+
+    const value = slider.value + unit;
+
+    document.getElementById(slider.id + "-value").textContent = value;
+    document.body.style.setProperty("--" + slider.id, value);
+}
+
+for (const slider of wallpaperSliders) {
+    slider.value = localStorage.getItem(slider.id) ?? slider.defaultValue;
+    applyWallpaperSlider(slider);
+
+    slider.addEventListener("input", () => {
+        localStorage.setItem(slider.id, slider.value);
+        applyWallpaperSlider(slider);
+    });
+}
+
+
 document.getElementById("reset-wallpaper").onclick = () => {
     localStorage.removeItem("wallpaper");
     document.body.style.removeProperty("--wallpaper");
     localStorage.removeItem("selectedWallpaper");
     loadWallpaper();
     wallpaperInput.value = "";
+    for (const slider of wallpaperSliders) {
+        localStorage.removeItem(slider.id);
+        slider.value = slider.defaultValue;
+        applyWallpaperSlider(slider);
+    }
 };
 
 const dimToggle = document.getElementById("dim-wallpaper");
@@ -483,9 +533,14 @@ window.addEventListener("storage", (e) =>  {
     if (e.key === "dimWallpaper") {
         applyDimming(e.newValue === "true");
     }
-});
 
-window.addEventListener("storage", (e) => {
+for (const slider of wallpaperSliders) {
+    if (e.key === slider.id) {
+        slider.value = e.newValue ?? slider.defaultValue;
+        applyWallpaperSlider(slider);
+    }
+}
+
     if (e.key === "selectedWallpaper" || e.key === "deletedWallpaper") {
        loadWallpaper();
     }

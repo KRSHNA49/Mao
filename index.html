@@ -21,6 +21,7 @@
                 placeholder="search the web"
                 aria-label="search the web"
                 autocomplete="off"
+                autofocus
                 required>
             </form>
             
@@ -103,6 +104,32 @@
                   max="80"
                   value="30"
                 >
+        
+        <label for="wallpaper-blur">
+            BLur
+            <span id="wallpaper-blur-value"></span>
+        </label>
+        <input type="range" id="wallpaper-blur" min="0" max="30" value="0">
+        
+        <label for="wallpaper-zoom">
+            Zoomiee
+        <span id="wallpaper-zoom-value"></span>    
+        </label>
+        <input type="range" id="wallpaper-zoom" min="100" max="200" value="100">
+
+        <label for="wallpaper-x">
+            Horizontal
+            <span id="wallpaper-x-value"></span>
+        </label>
+        <input type="range" id="wallpaper-x" min="0" max="100" value="50">
+
+        <label for="wallpaper-y">
+            Vertical
+            <span id="wallpaper-y-value"></span>
+        </label>
+        <input type="range" id="wallpaper-y" min="0" max="100" value="50">
+
+
                    <button id="reset-wallpaper">Reset wallpaper</button>
                 </div>
                 <div class="settings-section" data-section="clock" hidden>

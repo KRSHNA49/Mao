@@ -10,10 +10,24 @@ body {
     color: white;
     font-family: Arial, sans-serif;
     --wallpaper: none;
+   isolation: isolate;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: calc(var(--wallpaper-blur, 0px) * -2);
+    z-index: -1;
+    pointer-events: none;
+
     background-image: var(--wallpaper);
     background-size: cover;
-    background-position: center;
+    background-position: var(--wallpaper-x, 50%) var(--wallpaper-y, 50%);
     background-repeat: no-repeat;
+
+    filter: blur(var(--wallpaper-blur, 0px));
+    transform: scale(var(--wallpaper-zoom, 1));
+    transform-origin: var(--wallpaper-x, 50%) var(--wallpaper-y, 50%);
 }
 
 body.wallpaper-ready {
@@ -213,7 +227,7 @@ dialog::backdrop {
     border-radius: 8px;
 }
 
-body.dimmed {
+body.dimmed::before {
     --shade: rgba( 0, 0, 0 , var(--dim-intensity, 0.3));
 
     background-image: 
@@ -302,20 +316,11 @@ body.dimmed {
 } 
 
 
-#shortcut-size,
-#shortcut-spacing,
- #clock-size,
- #clock-weight,
- #search-width,
- #search-height,
- #dim-intensity,
-    #glass-blur,
-    #glass-opacity {
+#settings-dialog input[type="range"] {
     width: 100%;
     accent-color: white;
     cursor: pointer;
- }
-
+}
 
  body.plain #search-input{
     background: #222;
