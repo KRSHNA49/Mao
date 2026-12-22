@@ -648,7 +648,8 @@ const shortcutsWidget = document.getElementById("shortcuts-widget");
 function applyWidgetVisibility() {
     form.hidden = !showSearch.checked;
     shortcutsWidget.hidden = !showShortcuts.checked;
-    keepInsideScreen(form);
+    loadPosition(form);
+    loadPosition(shortcutsWidget);
 }
 
 showSearch.checked = localStorage.getItem("showSearch") !=="false";
@@ -672,7 +673,7 @@ function applySearchWidth(value) {
     searchWidth.value =value;
     form.style.setProperty("--search-width", value + "px");
     document.getElementById("width-value"). textContent = value + "px";
-    keepInsideScreen(form);
+    loadPosition(form);
 }
 
 applySearchWidth(localStorage.getItem("searchWidth") ?? 520);
@@ -771,34 +772,50 @@ function finishEditing() {
 }
 
 function savePosition(widget) {
+    const maxX = window.innerWidth - widget.offsetWidth;
+    const maxY = window.innerHeight - widget.offsetHeight;
+
     const position = {
-        left: widget.style.left,
-        top:  widget.style.top
+        x: maxX > 0 ? widget.offsetLeft / maxX : 0,
+        y: maxY > 0 ? widget.offsetTop / maxY : 0
     };
-    localStorage.setItem(
-        widget.id,
-        JSON.stringify(position)
-    );
+
+   localStorage.setItem(widget.id, JSON.stringify(position)); 
 }
 
 function loadPosition(widget) {
     const saved = localStorage.getItem(widget.id);
 
-    if (!saved) return;
+    if(!saved) return;
 
-    const position =JSON.parse(saved);
+    const position = JSON.parse(saved);
 
-    widget.style.left = position.left;
-    widget.style.top = position.top;
+    if (position.x !== undefined) {
+        const maxX = window.innerWidth - widget.offsetWidth;
+        const maxY = window.innerHeight - widget.offsetHeight;
+
+        widget.style.left = position.x * maxX + "px";
+        widget.style.top = position.y * maxY + "px";
+    } else {
+        widget.style.left = position.left;
+        widget.style.top = position.top;
+    }
+
     widget.style.right = "auto";
     widget.style.transform = "none";
 
     keepInsideScreen(widget);
 }
 
-widgets.forEach((widget) => {
-    loadPosition(widget);
+widgets.forEach(loadPosition);
+
+const clockObserver = new ResizeObserver(() => {
+    if (activeWidget !== clockWidget) {
+        loadPosition(clockWidget);
+    }
 });
+
+clockObserver.observe(clockWidget);
 
 function stopDragging() {
     if (!activeWidget) return;
@@ -851,10 +868,8 @@ function keepInsideScreen(widget) {
     widget.style.top = y + "px";
 }
 
-window.addEventListener("resize", () => {
-    widgets.forEach((widget) => {
-        keepInsideScreen(widget);
-    });
+window.addEventListener("resize", ()  => {
+    widgets.forEach(loadPosition);
 });
 const shortcutSize = document.getElementById("shortcut-size");
 const shortcutSpacing = document.getElementById("shortcut-spacing");
@@ -872,7 +887,7 @@ function applyShortcutStyle() {
     document.body.classList.toggle("rounded", iconStyle.value === "rounded");
     document.body.classList.toggle("circle", iconStyle.value === "circle");
 
-    keepInsideScreen(shortcutsWidget);
+    loadPosition(shortcutsWidget);
 }
 
 shortcutSize.value = localStorage.getItem("shortcutSize") ?? 32;
