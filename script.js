@@ -356,39 +356,62 @@ wallpaperInput.addEventListener("change", () => {
 
     if (!file) return;
 
+if (file.size > 12000000) {
+    alert("Whachu tryna put here an Apache helicopter or smth? Keep it under 12 MB, big Brain")
+    wallpaperInput.value = "";
+    return;
+}
+
 if (db) {
     const transaction = db.transaction("wallpapers", "readwrite");
     const store = transaction.objectStore("wallpapers");
-    store.add(file);
-    transaction.oncomplete =loadWallpaper;
+    
+    const saved = store.add(file);
+
+    transaction.oncomplete = () => {
+        localStorage.removeItem("wallpaper");
+        localStorage.setItem("selectedWallpaper", saved.result);
+        loadWallpaper();
+    };
 }
-
-    const reader = new FileReader ();
-
-    reader.onload = () => {
-          document.body.style.setProperty("--wallpaper", `url("${reader.result}")`);
-   
-            try{
-                localStorage.setItem("wallpaper", reader.result);
-            } catch {
-                alert("wallpaper too large too save");
-            }
-          };
-
- reader.readAsDataURL(file);
+ 
+  
 });
+let wallpaperUrl;
+
+function applyWallpaper(file) {
+    if (wallpaperUrl) {
+        URL.revokeObjectURL(wallpaperUrl);
+    }
+    
+    wallpaperUrl = URL.createObjectURL(file);
+    document.body.style.setProperty("--wallpaper", `url("${wallpaperUrl}")`);
+} 
+
 function loadWallpaper() {
+    if (!db) return;
     const transaction = db.transaction("wallpapers");
     const store = transaction.objectStore("wallpapers");
+    const keys =store.getAllKeys();
     const images = store.getAll();
 
     images.onsuccess = () => {
 wallpaperGallery.innerHTML = "";
 
-for (const file of images.result) {
+if (!localStorage.getItem("selectedWallpaper") && wallpaperUrl) {
+    URL.revokeObjectURL(wallpaperUrl);
+    wallpaperUrl = null;
+    document.body.style.removeProperty("--wallpaper");
+}
+
+for (let i = 0; i < images.result.length; i++ ) {
+    const file = images.result[i];
     const button = document.createElement("button");
     const img = document.createElement("img");
-
+    if (keys.result[i] === Number(localStorage.getItem("selectedWallpaper"))) {
+        button.classList.add("selected");
+        applyWallpaper(file);
+    } 
     img.src = URL.createObjectURL(file);
     img.alt =file.name;
 
@@ -396,6 +419,30 @@ for (const file of images.result) {
         URL.revokeObjectURL(img.src);
     };
 
+button.onclick = () => {
+   localStorage.removeItem("wallpaper");
+    localStorage.setItem("selectedWallpaper", keys.result[i]);
+    loadWallpaper();
+};
+ button.oncontextmenu = (e) => {
+    e.preventDefault();
+  
+    if (confirm("Delete wallpaper?")) {
+        const transaction = db.transaction("wallpapers", "readwrite");
+        const store = transaction.objectStore("wallpapers");
+
+        store.delete(keys.result[i]);
+
+        transaction.oncomplete = () => {
+            if (keys.result[i] === Number(localStorage.getItem("selectedWallpaper"))) {
+                localStorage.removeItem( "selectedWallpaper");
+            } else {
+                localStorage.setItem("deletedWallpaper", keys.result[i]);
+            }
+          loadWallpaper();  
+        };
+    }
+ };
     button.appendChild(img);
     wallpaperGallery.appendChild(button);
 }
@@ -412,7 +459,8 @@ if (savedWallpaper) {
 document.getElementById("reset-wallpaper").onclick = () => {
     localStorage.removeItem("wallpaper");
     document.body.style.removeProperty("--wallpaper");
-
+    localStorage.removeItem("selectedWallpaper");
+    loadWallpaper();
     wallpaperInput.value = "";
 };
 
@@ -437,6 +485,9 @@ window.addEventListener("storage", (e) =>  {
 });
 
 window.addEventListener("storage", (e) => {
+    if (e.key === "selectedWallpaper" || e.key === "deletedWallpaper") {
+       loadWallpaper();
+    }
     if (e.key !== "wallpaper") return;
 
     if (e.newValue) {

@@ -257,6 +257,11 @@ body.dimmed {
 
 }
 
+#wallpaper-gallery button.selected {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
 #settings-dialog label:has(input[type="checkbox"]) {
     display: flex;
     align-items: center;
