@@ -446,6 +446,7 @@ button.onclick = () => {
     button.appendChild(img);
     wallpaperGallery.appendChild(button);
 }
+document.body.classList.add("wallpaper-ready");
     };
 }
 
@@ -670,9 +671,9 @@ showShortcuts.addEventListener("change", () => {
 const searchWidth = document.getElementById("search-width");
 
 function applySearchWidth(value) {
-    searchWidth.value =value;
+    searchWidth.value = value;
     form.style.setProperty("--search-width", value + "px");
-    document.getElementById("width-value"). textContent = value + "px";
+    document.getElementById("width-value").textContent = value + "px";
     loadPosition(form);
 }
 
@@ -683,6 +684,33 @@ searchWidth.addEventListener("input", () => {
     localStorage.setItem("searchWidth", searchWidth.value);
 });
 
+const searchHeight = document.getElementById("search-height");
+const showSearchIcon = document.getElementById("show-search-icon");
+
+function applySearchHeight(value) {
+    searchHeight.value = value;
+    document.body.style.setProperty("--search-height", value + "px");
+    document.getElementById("height-value").textContent = value + "px";
+    loadPosition(form);
+}
+
+function applySearchIcon(visible) {
+    showSearchIcon.checked = visible;
+    form.classList.toggle("hide-icon", !visible);
+}
+
+applySearchHeight(localStorage.getItem("searchHeight") ?? 54);
+applySearchIcon(localStorage.getItem("showSearchIcon") !== "false");
+
+searchHeight.addEventListener("input", () => {
+    applySearchHeight(searchHeight.value);
+    localStorage.setItem("searchHeight", searchHeight.value);
+});
+
+showSearchIcon.addEventListener("change", () => {
+    applySearchIcon(showSearchIcon.checked);
+    localStorage.setItem("showSearchIcon", showSearchIcon.checked);
+});
 
 window.addEventListener("storage", (e) => {
     if (e.key === "showSearch") {
@@ -697,6 +725,14 @@ window.addEventListener("storage", (e) => {
 
     if (e.key === "searchWidth") {
         applySearchWidth(e.newValue ?? 520);
+    }
+
+    if (e.key === "searchHeight") {
+        applySearchHeight(e.newValue ?? 54);
+    }
+
+    if (e.key === "showSearchIcon") {
+        applySearchIcon(e.newValue !== "false");
     }
 });
 

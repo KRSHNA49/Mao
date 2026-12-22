@@ -9,6 +9,13 @@
     <body>
         <main>
             <form id="search-form">
+            <svg id="search-icon" width="18" height="18"
+            viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" />
+        <path d="M15 15L21 21"/>
+    </svg>    
                 <input type="search"
                 id="search-input"
                 placeholder="search the web"
@@ -255,6 +262,23 @@
             max="800"
             step="10"
             value="520">
+
+    <label for="search-height">
+        Search height
+        <span id="height-value"></span>
+    </label>
+    
+    <input type="range"
+    id="search-height"
+    min="40"
+    max="72"
+    step="2"
+    value="54">
+
+    <label>
+        <input type="checkbox" id="show-search-icon" checked>
+        Show spy magnify thingy
+    </label>
 
                 <h3>Layout</h3>
                 <button id="edit-layout">Edit layout</button>

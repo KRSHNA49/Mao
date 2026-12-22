@@ -4,18 +4,23 @@
     box-sizing: border-box;
 }
 
-body{
+body {
     min-height: 100vh;
-    background: #111111;
-    color:white;
-    font-family: Arial,sans-serif;
-    --wallpaper: url("assets/wallpaper.webp");
+    background-color: #111;
+    color: white;
+    font-family: Arial, sans-serif;
+    --wallpaper: none;
     background-image: var(--wallpaper);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
 }
-#search-form{
+
+body.wallpaper-ready {
+    --wallpaper: url("assets/wallpaper.webp");
+}
+
+#search-form {
     position: absolute;
     top: 8%;
     left: 50%;
@@ -25,14 +30,33 @@ body{
 
 #search-input {
    width: 100%;
-   padding: 14px 22px;
+   height: var(--search-height, 54px);
+   padding: 0 22px 0 46px;
    border: 1px solid #ffffff30;
-   border-radius: 30px;
+   border-radius: 40px;
    background: rgba( 0, 0, 0, var(--glass-opacity, 0.25));
    backdrop-filter: blur(var(--glass-blur, 12px));
    color: white;
    font-size: 15px;
    outline: none;
+}
+
+#search-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ffffffaa;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.hide-icon #search-icon {
+    display: none;
+}
+
+.hide-icon #search-input {
+    padding-left: 22px;
 }
 
 #search-input::placeholder {
@@ -62,7 +86,7 @@ body{
 
 #shortcuts-widget {
     position: absolute;
-    top: calc(8% + 65px);
+    top: calc(8% + var(--search-height, 54px) + 17px);
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -282,6 +306,7 @@ body.dimmed {
  #clock-size,
  #clock-weight,
  #search-width,
+ #search-height,
  #dim-intensity,
     #glass-blur,
     #glass-opacity {
@@ -535,6 +560,7 @@ body.circle .shortcut img {
 
 #settings-tabs {
     display: flex;
+    flex-shrink: 0;
     justify-content: space-between;
     border-bottom: 1px solid #ffffff20;
     margin-bottom: 8px;
