@@ -29,6 +29,7 @@
                 <div id="clock"></div>
                 <div id="date"></div>
             </div>
+            <div id="text-widget" hidden></div>
             <section id="shortcuts-widget" aria-label="Shortcuts">
                 <div id="shortcuts-list"></div>
 
@@ -182,6 +183,42 @@
        max="900"
        step="100"
        value="300">
+<h3>Title for Despair</h3>
+<label>
+    <input type="checkbox" id="show-text">
+    Show title
+</label>
+
+<label for="custom-text">Title</label>
+<input type="text" id="custom-text" placeholder="Write something">
+
+<div class="settings-row">
+  <label for="text-font">Font</label>
+  <select id="text-font">
+    <option value="Arial, sans-serif">Default</option>
+    <option value="serif">Serif</option>
+    <option value="monospace">Monospace</option>
+    <option value="system-ui">System</option>
+  </select>
+
+</div>
+
+<label for="text-size">
+    Title size
+    <span id="text-size-value"></span>
+</label>
+
+<input type="range"
+id="text-size"
+min="12"
+max="80"
+value="24">
+
+<div class="settings-row">
+    <label for="text-color">Color</label>
+    <input type="color" id="text-color" value="#ffffff">
+</div>
+
         </div>
         <div class="settings-section" data-section="style">
         <h3>Visibility</h3> 
@@ -306,6 +343,8 @@
         <input type="checkbox" id="show-search-icon" checked>
         Show spy magnify thingy
     </label>
+
+
 
                 <h3>Layout</h3>
                 <button id="edit-layout">Edit layout</button>

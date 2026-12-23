@@ -161,8 +161,9 @@ dialog::backdrop {
     font-weight: 500;
     margin-bottom: 8px;
 }
+ 
 
-
+    #custom-text,
     #shortcut-form input {
         padding: 12px 16px;
         border: 1px solid #ffffff30;
@@ -173,7 +174,7 @@ dialog::backdrop {
         outline: none;
     }
 
-
+#custom-text:focus,
 #shortcut-form input:focus {
     border-color: #ffffff90;
 }
@@ -204,6 +205,7 @@ dialog::backdrop {
     color: #111111;
 }
 
+#custom-text::placeholder,
 #shortcut-form input::placeholder {
     color: #ffffff99;
 }
@@ -370,6 +372,7 @@ body.dimmed::before {
 
  body.editing #clock-widget,
  body.editing #search-form,
+ body.editing #text-widget,
  body.editing #shortcuts-widget {
     outline: 1px dashed #ffffff80;
     outline-offset: 8px;
@@ -409,10 +412,33 @@ body.editing #settings-button {
 }
 
 #clock-widget,
+#text-widget,
 #shortcuts-widget {
     width: max-content;
     max-width: 95vw;
 }
+
+#text-widget {
+    position: absolute;
+    top: 65%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 24px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 5px #00000080;
+}
+
+#text-color {
+    width: 50px;
+    height: 32px;
+    padding: 3px;
+    background: #222;
+    border: 1px solid #ffffff30;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
 
 body.editing .moving {
     opacity: 0.8;

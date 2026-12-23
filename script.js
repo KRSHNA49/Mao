@@ -796,9 +796,61 @@ const doneLayout = document.getElementById("done-layout");
 const resetLayout = document.getElementById("reset-layout");
 const clockWidget = document.getElementById("clock-widget");
 
-const widgets = [clockWidget, form, shortcutsWidget];
-
+const textWidget = document.getElementById("text-widget");
+const widgets = [clockWidget, form, shortcutsWidget, textWidget];
 let editing = false;
+
+const showText = document.getElementById("show-text");
+const customText = document.getElementById("custom-text");
+const textFont = document.getElementById("text-font");
+const textSize = document.getElementById("text-size");
+const textColor = document.getElementById("text-color");
+
+function applyTitle() {
+    textWidget.hidden = !showText.checked;
+    textWidget.textContent = customText.value;
+    textWidget.style.fontFamily = textFont.value;
+    textWidget.style.fontSize = textSize.value + "px";
+    textWidget.style.color = textColor.value;
+
+    document.getElementById("text-size-value").textContent = textSize.value + "px";
+
+    loadPosition(textWidget);
+}
+
+function loadTitle() {
+    showText.checked = localStorage.getItem("show-text") === "true";
+    customText.value = localStorage.getItem("custom-text") ?? "";
+    textFont.value = localStorage.getItem("text-font") ?? "Arial, sans-serif";
+    textSize.value = localStorage.getItem("text-size") ?? 24;
+    textColor.value = localStorage.getItem("text-color") ?? "#ffffff";
+
+    applyTitle();
+
+}
+
+loadTitle();
+
+const titleSettings = [showText, customText, textFont, textSize, textColor];
+
+for (const setting of titleSettings) {
+    setting.addEventListener("input", () => {
+        if (setting === showText) {
+            localStorage.setItem(setting.id, setting.checked);
+        } else {
+            localStorage.setItem(setting.id, setting.value);
+        }
+        applyTitle();
+    });
+}
+    
+window.addEventListener("storage", (e) => {
+    for (const setting of titleSettings) {
+        if (e.key === setting.id) {
+            loadTitle();
+        }
+    }
+});
 
 editLayout.addEventListener("click", () =>{
     editing = true;
