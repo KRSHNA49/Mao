@@ -108,6 +108,30 @@ clockWeight.addEventListener("input", () => {
     localStorage.setItem("clockWeight", clockWeight.value);
 });
 
+const dateSize = document.getElementById("date-size");
+const dateFont = document.getElementById("date-font");
+const dateText = document.getElementById("date");
+
+function applyDateStyle() {
+    dateText.style.fontSize = dateSize.value + "px";
+    dateText.style.fontFamily = dateFont.value;
+    document.getElementById("date-size-value").textContent = dateSize.value + "px";
+
+}
+
+dateSize.value = localStorage.getItem("date-size") ?? 18;
+dateFont.value = localStorage.getItem("date-font") ?? "Arial, sans-serif";
+
+applyDateStyle();
+
+for (const setting of [dateSize, dateFont]) {
+    setting.addEventListener("input", () => {
+        localStorage.setItem(setting.id, setting.value);
+        applyDateStyle();
+    });
+}
+
+
 window.addEventListener("storage", (e) => {
     if (e.key === "clockFormat") {
         clockFormat.value = e.newValue ?? "24";
@@ -129,6 +153,16 @@ if (e.key === "dateFormat") {
 
  if (e.key === "clockWeight") {
     applyClockWeight(e.newValue ?? 300);
+ }
+
+ if (e.key === "date-size") {
+    dateSize.value = e.newValue ?? 18;
+    applyDateStyle();
+ }
+
+ if(e.key === "date-font") {
+    dateFont.value = e.newValue ?? "Arial, sans-serif";
+    applyDateStyle();
  }
 
 });

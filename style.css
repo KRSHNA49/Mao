@@ -86,19 +86,22 @@ body.wallpaper-ready {
     position: absolute;
     top: 40%;
     right: 8%;
-    text-align: right;
+    text-align: center;
 }
 
 #clock {
     font-size: var(--clock-size, 64px);
     font-weight: 300;
+    line-height: 1;
 }
 
 #date {
-    font-size: 16px;
-    opacity: 0.85;
-}
+    font-size: 18px;
+    letter-spacing: 1px;
+    margin-top: 6px;
+    text-shadow: 0 2px 4px #00000080;
 
+}
 #shortcuts-widget {
     position: absolute;
     top: calc(8% + var(--search-height, 54px) + 17px);
