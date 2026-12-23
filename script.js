@@ -37,12 +37,16 @@ dateFormat.value = localStorage.getItem("dateFormat") ?? "full";
 function updateClock() {
     const now = new Date();
 
-    const time = now.toLocaleTimeString("en-GB", {
+    let time = now.toLocaleTimeString("en-GB", {
         hour: "2-digit",
         minute: "2-digit",
         second: showSeconds.checked ? "2-digit": undefined,
-        hour12: clockFormat.value === "12"
+        hour12: clockFormat.value !== "24"
     });
+
+    if (clockFormat.value === "12-no-period") {
+        time= time.split(/\s/)[0];
+    }
 
     let date;
 
