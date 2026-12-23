@@ -370,6 +370,29 @@ body.dimmed::before {
     transition: background 0.2s ease;
  }
 
+body.editing main::before,
+body.editing main::after {
+    content: "";
+    position: fixed;
+    background: #ffffff60;
+    pointer-events: none;
+}
+
+body.editing main::before {
+    left: 50%;
+    top: 0;
+    width: 1px;
+    height: 100%;
+}
+
+body.editing main::after {
+    top: 50%;
+    left: 0;
+    height: 1px;
+    width: 100%;
+}
+
+
  body.editing #clock-widget,
  body.editing #search-form,
  body.editing #text-widget,

@@ -887,6 +887,7 @@ widgets.forEach((widget) =>{
     });
 });
 
+
 document.addEventListener("pointermove", (e) => {
     if (!activeWidget || !editing || !e.isPrimary) return;
 
@@ -895,6 +896,18 @@ document.addEventListener("pointermove", (e) => {
 
 const maxX = window.innerWidth - activeWidget.offsetWidth;
 const maxY = window.innerHeight - activeWidget.offsetHeight;
+
+const centerX = maxX / 2;
+const centreY = maxY / 2;
+
+if (Math.abs(x - centerX) <= 8) {
+    x = centerX;
+}
+
+if (Math.abs(y - centreY) <= 8) {
+    y = centreY;
+}
+
 
 x = Math.max(0, Math.min(x, maxX));
 y = Math.max(0, Math.min(y, maxY));
