@@ -393,6 +393,12 @@ for (const tab of tabs) {
 
 const wallpaperInput = document.getElementById("wallpaper-input");
 const wallpaperGallery = document.getElementById("wallpaper-gallery");
+const defaultWallpapers = [
+    "assets/wallpaper.webp",
+    "assets/wallpaper2.webp",
+    "assets/wallpaper3.webp"
+];
+
 let db;
 const request = indexedDB.open("Mao", 1);
 
@@ -453,11 +459,41 @@ function loadWallpaper() {
     images.onsuccess = () => {
 wallpaperGallery.innerHTML = "";
 
-if (!localStorage.getItem("selectedWallpaper") && wallpaperUrl) {
-    URL.revokeObjectURL(wallpaperUrl);
-    wallpaperUrl = null;
-    document.body.style.removeProperty("--wallpaper");
+let selected = localStorage.getItem("selectedWallpaper");
+
+if (!selected && !localStorage.getItem("wallpaper")) {
+    selected = defaultWallpapers[0];
 }
+
+defaultWallpapers.forEach((wallpaper, index) => {
+    const button = document.createElement("button");
+    const img = document.createElement("img");
+
+    img.src = wallpaper;
+    img.alt = "Wallpaper " + (index + 1);
+    
+    if (selected === wallpaper) {
+        button.classList.add("selected");
+
+        if (wallpaperUrl) {
+            URL.revokeObjectURL(wallpaperUrl);
+            wallpaperUrl = null;
+        }
+
+        document.body.style.setProperty("--wallpaper", `url("${wallpaper}")`);
+
+    }
+
+    button.onclick = () => {
+        localStorage.removeItem("wallpaper");
+        localStorage.setItem("selectedWallpaper", wallpaper);
+        loadWallpaper();
+    };
+
+    button.appendChild(img);
+    wallpaperGallery.appendChild(button);
+});
+
 
 for (let i = 0; i < images.result.length; i++ ) {
     const file = images.result[i];
