@@ -33,7 +33,10 @@ clockFormat.value = localStorage.getItem("clockFormat") ?? "24";
 const showSeconds = document.getElementById("show-seconds");
 showSeconds.checked = localStorage.getItem("showSeconds") === "true";
 const dateFormat = document.getElementById("date-format");
-dateFormat.value = localStorage.getItem("dateFormat") ?? "full";
+dateFormat.value = localStorage.getItem("dateFormat") ?? "short";
+const clock = document.getElementById("clock");
+const dateText = document.getElementById("date");
+
 function updateClock() {
     const now = new Date();
 
@@ -61,8 +64,9 @@ function updateClock() {
             month: style
         });
     }
-    document.getElementById("clock").textContent = time;
-    document.getElementById("date").textContent = date;
+    if (clock.textContent !== time) clock.textContent = time;
+    if (dateText.textContent !== date) dateText.textContent = date;
+
 }
 
 updateClock();
@@ -83,7 +87,7 @@ dateFormat.addEventListener("change", () => {
 });
 
 const clockFont = document.getElementById("clock-font");
-const clock     = document.getElementById("clock");
+
 
 clockFont.value = localStorage.getItem("clockFont") ?? "Arial, sans-serif";
 clock.style.fontFamily = clockFont.value;
@@ -110,7 +114,6 @@ clockWeight.addEventListener("input", () => {
 
 const dateSize = document.getElementById("date-size");
 const dateFont = document.getElementById("date-font");
-const dateText = document.getElementById("date");
 
 function applyDateStyle() {
     dateText.style.fontSize = dateSize.value + "px";
@@ -142,7 +145,7 @@ if (e.key === "showSeconds") {
     updateClock();
 }
 if (e.key === "dateFormat") {
-    dateFormat.value = e.newValue ?? "full";
+    dateFormat.value = e.newValue ?? "short";
     updateClock();
 }
 
@@ -195,9 +198,21 @@ const showNames = document.getElementById("show-names");
 
 showNames.checked = localStorage.getItem("showNames") === "true";   
 
-let shortcuts =JSON.parse(
-    localStorage.getItem("shortcuts") || "[]"
-);
+
+function readJSON (value, fallback) {
+    try {
+        return JSON.parse(value) ?? fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function readShortcuts(value) {
+    const items = readJSON(value, []);
+    return Array.isArray(items) ? items : [];
+}
+
+let shortcuts = readShortcuts(localStorage.getItem("shortcuts"));
 
 function saveShortcuts() {
     localStorage.setItem(
@@ -298,7 +313,7 @@ function renderShortcuts() {
 renderShortcuts();
 window.addEventListener("storage", (e) =>{
     if (e.key === "shortcuts") {
-        shortcuts = JSON.parse(e.newValue || "[]");
+        shortcuts = readShortcuts(e.newValue);
         renderShortcuts();
     }
     if (e.key === "openNewTab") {
@@ -399,6 +414,12 @@ const defaultWallpapers = [
     "assets/wallpaper3.webp"
 ];
 
+function wallpaperKey() {
+    const selected = localStorage.getItem("selectedWallpaper") ?? defaultWallpapers[0];
+
+    return "wallpaperSettings:" + selected;
+}
+
 let db;
 const request = indexedDB.open("Mao", 1);
 
@@ -450,6 +471,7 @@ function applyWallpaper(file) {
 } 
 
 function loadWallpaper() {
+    loadWallpaperSettings();
     if (!db) return;
     const transaction = db.transaction("wallpapers");
     const store = transaction.objectStore("wallpapers");
@@ -485,6 +507,7 @@ defaultWallpapers.forEach((wallpaper, index) => {
     }
 
     button.onclick = () => {
+        if (button.classList.contains("selected")) return;
         localStorage.removeItem("wallpaper");
         localStorage.setItem("selectedWallpaper", wallpaper);
         loadWallpaper();
@@ -499,18 +522,21 @@ for (let i = 0; i < images.result.length; i++ ) {
     const file = images.result[i];
     const button = document.createElement("button");
     const img = document.createElement("img");
-    if (keys.result[i] === Number(localStorage.getItem("selectedWallpaper"))) {
+    if (keys.result[i] === Number(selected)) {
         button.classList.add("selected");
         applyWallpaper(file);
     } 
     img.src = URL.createObjectURL(file);
-    img.alt =file.name;
+    img.alt = file.name;
 
     img.onload = () => {
         URL.revokeObjectURL(img.src);
     };
 
+    img.onerror = img.onload;
+
 button.onclick = () => {
+    if (button.classList.contains("selected")) return;
    localStorage.removeItem("wallpaper");
     localStorage.setItem("selectedWallpaper", keys.result[i]);
     loadWallpaper();
@@ -525,6 +551,7 @@ button.onclick = () => {
         store.delete(keys.result[i]);
 
         transaction.oncomplete = () => {
+            localStorage.removeItem("wallpaperSettings:" + keys.result[i]);
             if (keys.result[i] === Number(localStorage.getItem("selectedWallpaper"))) {
                 localStorage.removeItem( "selectedWallpaper");
             } else {
@@ -565,28 +592,45 @@ function applyWallpaperSlider(slider) {
     document.body.style.setProperty("--" + slider.id, value);
 }
 
-for (const slider of wallpaperSliders) {
-    slider.value = localStorage.getItem(slider.id) ?? slider.defaultValue;
-    applyWallpaperSlider(slider);
+function saveWallpaperSettings() {
+    const values = {
+        dimWallpaper: dimToggle.checked,
+        dimIntensity: dimIntensity.value
+    };
 
+    for (const slider of wallpaperSliders) {
+        values[slider.id] = slider.value;
+    }
+
+    localStorage.setItem(wallpaperKey(), JSON.stringify(values));
+}
+
+function loadWallpaperSettings() {
+  const values = readJSON(localStorage.getItem(wallpaperKey()), {});
+   
+    applyDimming(values.dimWallpaper ?? false);
+    applyDimIntensity(values.dimIntensity ?? dimIntensity.defaultValue);
+
+    for (const slider of wallpaperSliders) {
+        slider.value = values[slider.id] ?? slider.defaultValue;
+        applyWallpaperSlider(slider);
+    }
+}
+
+for (const slider of wallpaperSliders) {
+   
     slider.addEventListener("input", () => {
-        localStorage.setItem(slider.id, slider.value);
+       saveWallpaperSettings();
         applyWallpaperSlider(slider);
     });
 }
 
-
 document.getElementById("reset-wallpaper").onclick = () => {
+    localStorage.removeItem(wallpaperKey());
     localStorage.removeItem("wallpaper");
-    document.body.style.removeProperty("--wallpaper");
     localStorage.removeItem("selectedWallpaper");
-    loadWallpaper();
     wallpaperInput.value = "";
-    for (const slider of wallpaperSliders) {
-        localStorage.removeItem(slider.id);
-        slider.value = slider.defaultValue;
-        applyWallpaperSlider(slider);
-    }
+    loadWallpaper();
 };
 
 const dimToggle = document.getElementById("dim-wallpaper");
@@ -596,24 +640,16 @@ function applyDimming(enabled) {
     document.body.classList.toggle("dimmed", enabled);
 }
 
-applyDimming(localStorage.getItem("dimWallpaper") == "true");
 
 dimToggle.addEventListener("change", () => {
-    localStorage.setItem("dimWallpaper", dimToggle.checked);
+    saveWallpaperSettings();
     applyDimming(dimToggle.checked);
 });
 
 window.addEventListener("storage", (e) =>  {
-    if (e.key === "dimWallpaper") {
-        applyDimming(e.newValue === "true");
-    }
-
-for (const slider of wallpaperSliders) {
-    if (e.key === slider.id) {
-        slider.value = e.newValue ?? slider.defaultValue;
-        applyWallpaperSlider(slider);
-    }
-}
+   if (e.key === wallpaperKey()) {
+    loadWallpaperSettings();
+   }
 
     if (e.key === "selectedWallpaper" || e.key === "deletedWallpaper") {
        loadWallpaper();
@@ -641,25 +677,23 @@ function applyDimIntensity(value) {
     );
 }
 
-applyDimIntensity(
-    localStorage.getItem("dimIntensity") ?? 30
+if (!localStorage.getItem("wallpaperSettingsMigrated")) {
+    if (!localStorage.getItem(wallpaperKey())) {
+        dimToggle.checked = localStorage.getItem("dimWallpaper") === "true";
+        dimIntensity.value = localStorage.getItem("dimIntensity") ?? 30;
+        for (const slider of wallpaperSliders) {
+            slider.value = localStorage.getItem(slider.id) ?? slider.defaultValue;
+        }
+        saveWallpaperSettings();
+    }
+    localStorage.setItem("wallpaperSettingsMigrated", "true");
+}
 
-);
- 
 dimIntensity.addEventListener("input", () => {
     applyDimIntensity(dimIntensity.value);
-
-    localStorage.setItem(
-        "dimIntensity",
-        dimIntensity.value
-    );
+    saveWallpaperSettings();
 });
 
-window.addEventListener("storage", (e) => {
-    if (e.key === "dimIntensity") {
-        applyDimIntensity(e.newValue ?? 30);
-    }
-});
 
 const appearance = document.getElementById("appearance");
 
@@ -675,11 +709,6 @@ appearance.addEventListener("change", () => {
     localStorage.setItem("appearance", appearance.value);
 });
 
-window.addEventListener("storage", (e) => {
-    if (e.key === "appearance") {
-        applyAppearance(e.newValue || "glass");
-    }
-});
 
 const glassBlur = document.getElementById("glass-blur");
 const glassOpacity = document.getElementById("glass-opacity");
@@ -710,7 +739,12 @@ glassOpacity.addEventListener("input", () => {
     applyGlass();
 });
 
+
 window.addEventListener("storage", (e) => {
+    if  (e.key === "appearance") {
+        applyAppearance(e.newValue || "glass");
+    }
+
    if (e.key === "glassBlur") {
     glassBlur.value = e.newValue ?? 12;
     applyGlass();
@@ -739,24 +773,25 @@ clockSize.addEventListener("input", () => {
     localStorage.setItem("clockSize", clockSize.value);
 });
 
-window.addEventListener("storage", (e) => {
-    if (e.key === "clockSize") {
-        applyClockSize(e.newValue ?? 64);
-    }
-});
+
 
 const showClock = document.getElementById("show-clock");
 const showDate = document.getElementById("show-date");
 
 function applyVisibility() {
-    document.getElementById("clock").hidden = !showClock.checked;
-    document.getElementById("date").hidden = !showDate.checked;
-    localStorage.setItem("showClock", showClock.checked);
-    localStorage.setItem("showDate", showDate.checked);
+    clock.hidden = !showClock.checked;
+    dateText.hidden = !showDate.checked;
 }
 
-showClock.addEventListener("change", applyVisibility);
-showDate.addEventListener("change", applyVisibility);
+showClock.addEventListener("change", () => {
+    localStorage.setItem("showClock", showClock.checked);
+    applyVisibility();
+});
+
+showDate.addEventListener("change", () => {
+    localStorage.setItem("showDate", showDate.checked);
+    applyVisibility();
+});
 
 showClock.checked = localStorage.getItem("showClock") !== "false";
 showDate.checked = localStorage.getItem("showDate") !== "false";
@@ -764,6 +799,9 @@ showDate.checked = localStorage.getItem("showDate") !== "false";
 applyVisibility();
 
 window.addEventListener("storage", (e) => {
+    if (e.key === "clockSize") {
+        applyClockSize(e.newValue ?? 64);
+    }
     if (e.key === "showClock" || e.key === "showDate") {
         showClock.checked = localStorage.getItem("showClock") !== "false";
         showDate.checked = localStorage.getItem("showDate") !== "false";
@@ -1014,11 +1052,9 @@ function savePosition(widget) {
 }
 
 function loadPosition(widget) {
-    const saved = localStorage.getItem(widget.id);
+    const position = readJSON(localStorage.getItem(widget.id), null);
 
-    if(!saved) return;
-
-    const position = JSON.parse(saved);
+    if (!position) return;
 
     if (position.x !== undefined) {
         const maxX = window.innerWidth - widget.offsetWidth;
@@ -1036,16 +1072,17 @@ function loadPosition(widget) {
 
     keepInsideScreen(widget);
 }
-
 widgets.forEach(loadPosition);
-
-const clockObserver = new ResizeObserver(() => {
-    if (activeWidget !== clockWidget) {
-        loadPosition(clockWidget);
+const widgetObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+        if (activeWidget !== entry.target) {
+            loadPosition(entry.target);
+        }
     }
 });
 
-clockObserver.observe(clockWidget);
+widgetObserver.observe(clockWidget);
+widgetObserver.observe(shortcutsWidget);
 
 function stopDragging() {
     if (!activeWidget) return;

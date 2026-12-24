@@ -36,7 +36,7 @@ body.wallpaper-ready {
 
 #search-form {
     position: absolute;
-    top: 8%;
+    top: 50%;
     left: 50%;
     transform: translateX(-50%);
     width: min(var(--search-width, 520px), 85vw);
@@ -84,8 +84,9 @@ body.wallpaper-ready {
 
 #clock-widget {
     position: absolute;
-    top: 40%;
-    right: 8%;
+    top: calc(50% - 20px);
+    left: 50%;
+    transform: translate(-50%, -100%);
     text-align: center;
 }
 
@@ -104,7 +105,7 @@ body.wallpaper-ready {
 }
 #shortcuts-widget {
     position: absolute;
-    top: calc(8% + var(--search-height, 54px) + 17px);
+    top: calc(50% + var(--search-height, 54px) + 17px);
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -446,7 +447,7 @@ body.editing #settings-button {
 
 #text-widget {
     position: absolute;
-    top: 65%;
+    top: 15%;
     left: 50%;
     transform: translateX(-50%);
     font-size: 24px;
