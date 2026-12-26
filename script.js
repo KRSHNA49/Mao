@@ -16,12 +16,17 @@ form.addEventListener("submit", (event) => {
 
     const url = URL.parse(address);
 
-    if(url && query.includes(".") && url.hostname.includes(".") &&
-["http:", "https:"].includes(url.protocol) &&
-!url.username && !url.password) {
-    window.location.href = url.href;
-    return;
-}
+  if (url) {
+    const hasDomain = query.includes(".") && url.hostname.includes(".");
+    const isWebsite = url.protocol === "http:" || url.protocol === "https:";
+    const hasLogin = url.username !== "" || url.password !== "";
+
+    if (hasDomain && isWebsite && !hasLogin) {
+        window.location.href = url.href;
+        return;
+    }
+  } 
+   
 
 chrome.search.query({
     text: query,
@@ -56,7 +61,11 @@ function updateClock() {
     if (dateFormat.value === "numeric") {
         date = now.toLocaleDateString("en-GB");
     } else {
-        const style = dateFormat.value === "short" ? "short" : "long";
+    let style = "long";
+
+    if (dateFormat.value === "short") {
+        style = "short";
+    }
 
         date = now.toLocaleDateString("en-GB", {
             weekday: style,
@@ -122,6 +131,23 @@ clockWeight.addEventListener("input", () => {
     localStorage.setItem("clockWeight", clockWeight.value);
 });
 
+const clockSize = document.getElementById("clock-size");
+
+function applyClockSize(value) {
+    clockSize.value = value;
+    document.getElementById("clock-value").textContent = clockSize.value + "px";
+    document.body.style.setProperty(
+        "--clock-size", value + "px"
+    );
+}
+
+applyClockSize(localStorage.getItem("clockSize") ?? 64);
+
+clockSize.addEventListener("input", () => {
+    applyClockSize(clockSize.value);
+    localStorage.setItem("clockSize", clockSize.value);
+});
+
 const dateSize = document.getElementById("date-size");
 const dateFont = document.getElementById("date-font");
 
@@ -168,6 +194,9 @@ if (e.key === "dateFormat") {
     applyClockWeight(e.newValue ?? 300);
  }
 
+     if (e.key === "clockSize") {
+        applyClockSize(e.newValue ?? 64);
+    }
  if (e.key === "date-size") {
     dateSize.value = e.newValue ?? 18;
     applyDateStyle();
@@ -298,8 +327,10 @@ function renderShortcuts() {
     if(from === index) return;
 
 
-    const [item] = shortcuts.splice(from, 1);
-    shortcuts.splice(index, 0, item);
+    const item = shortcuts[from];
+    shortcuts.splice(from, 1);
+    shortcuts.splice(index, 0, item); 
+    
 
     saveShortcuts();
     renderShortcuts();
@@ -351,10 +382,13 @@ shortcutForm.addEventListener("submit", (event) => {
         return;
 }
 
-if (shortcuts.some(s => s.url === parsedUrl.href)) {
-    alert("Shortcut already exists");
-    return;
+for (const shortcut of shortcuts) {
+    if (shortcut.url === parsedUrl.href) {
+        alert("dumbo u have that shortcut already");
+        return;
+    }
 }
+
 shortcuts.push({
     name: name,
     url: parsedUrl.href
@@ -375,14 +409,13 @@ document.addEventListener("keydown", (e) => {
         }
         return;
     }
-if (e.key === "/" &&
-    !dialog.open &&
-    !settings.open &&
-    !form.hidden &&
-    document.activeElement !== input) {
-        e.preventDefault();
-        input.focus();
-    }     
+
+if (e.key !== "/")  return;
+if (dialog.open || settings.open) return;
+if (form.hidden || document.activeElement === input) return;
+
+e.preventDefault();
+input.focus();
 });
 
 const settings = document.getElementById("settings-dialog");
@@ -530,9 +563,10 @@ defaultWallpapers.forEach((wallpaper, index) => {
 
 for (let i = 0; i < images.result.length; i++ ) {
     const file = images.result[i];
+    const wallpaperID = keys.result[i];
     const button = document.createElement("button");
     const img = document.createElement("img");
-    if (keys.result[i] === Number(selected)) {
+    if (wallpaperID === Number(selected)) {
         button.classList.add("selected");
         applyWallpaper(file);
     } 
@@ -548,7 +582,7 @@ for (let i = 0; i < images.result.length; i++ ) {
 button.onclick = () => {
     if (button.classList.contains("selected")) return;
    localStorage.removeItem("wallpaper");
-    localStorage.setItem("selectedWallpaper", keys.result[i]);
+    localStorage.setItem("selectedWallpaper", wallpaperID);
     loadWallpaper();
 };
  button.oncontextmenu = (e) => {
@@ -558,14 +592,16 @@ button.onclick = () => {
         const transaction = db.transaction("wallpapers", "readwrite");
         const store = transaction.objectStore("wallpapers");
 
-        store.delete(keys.result[i]);
+        store.delete(wallpaperID);
 
-        transaction.oncomplete = () => {
-            localStorage.removeItem("wallpaperSettings:" + keys.result[i]);
-            if (keys.result[i] === Number(localStorage.getItem("selectedWallpaper"))) {
+       transaction.oncomplete = () => {
+            localStorage.removeItem("wallpaperSettings:" + wallpaperID);
+            const selectedWallpaper = Number(localStorage.getItem("selectedWallpaper"));
+
+            if (wallpaperID === selectedWallpaper) {
                 localStorage.removeItem( "selectedWallpaper");
             } else {
-                localStorage.setItem("deletedWallpaper", keys.result[i]);
+                localStorage.setItem("deletedWallpaper", wallpaperID);
             }
           loadWallpaper();  
         };
@@ -766,22 +802,6 @@ window.addEventListener("storage", (e) => {
    }
 });
 
-const clockSize = document.getElementById("clock-size");
-
-function applyClockSize(value) {
-    clockSize.value = value;
-    document.getElementById("clock-value").textContent = clockSize.value + "px";
-    document.body.style.setProperty(
-        "--clock-size", value + "px"
-    );
-}
-
-applyClockSize(localStorage.getItem("clockSize") ?? 64);
-
-clockSize.addEventListener("input", () => {
-    applyClockSize(clockSize.value);
-    localStorage.setItem("clockSize", clockSize.value);
-});
 
 
 
@@ -809,9 +829,7 @@ showDate.checked = localStorage.getItem("showDate") !== "false";
 applyVisibility();
 
 window.addEventListener("storage", (e) => {
-    if (e.key === "clockSize") {
-        applyClockSize(e.newValue ?? 64);
-    }
+
     if (e.key === "showClock" || e.key === "showDate") {
         showClock.checked = localStorage.getItem("showClock") !== "false";
         showDate.checked = localStorage.getItem("showDate") !== "false";
