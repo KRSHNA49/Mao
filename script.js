@@ -1,3 +1,4 @@
+//basic searche and open website!what am i getting myself into
 const form = document.getElementById("search-form");
 const input = document.getElementById("search-input");
 
@@ -33,6 +34,7 @@ chrome.search.query({
     disposition: "CURRENT_TAB"
  });
 });
+// Glock and date
 const clockFormat =  document.getElementById("clock-format");
 clockFormat.value = localStorage.getItem("clockFormat") ?? "24";
 const showSeconds = document.getElementById("show-seconds");
@@ -80,7 +82,7 @@ function updateClock() {
 
 updateClock();
 let clockTimer = setInterval(updateClock, 1000);
-
+// pause Glock when tabs hidden?
 document.addEventListener("visibilitychange", () => {
     clearInterval(clockTimer);
 
@@ -104,7 +106,7 @@ dateFormat.addEventListener("change", () => {
     localStorage.setItem("dateFormat", dateFormat.value);
     updateClock();
 });
-
+// Glock and date vibe and fancy bs
 const clockFont = document.getElementById("clock-font");
 
 
@@ -170,7 +172,7 @@ for (const setting of [dateSize, dateFont]) {
     });
 }
 
-
+// sync cloc settings accros tabsss
 window.addEventListener("storage", (e) => {
     if (e.key === "clockFormat") {
         clockFormat.value = e.newValue ?? "24";
@@ -208,7 +210,7 @@ if (e.key === "dateFormat") {
  }
 
 });
-
+// website shrtcuts
 const dialog = document.getElementById("shortcut-dialog");
 
 const addButton = document.getElementById("add-shortcut");
@@ -236,7 +238,7 @@ openNewTab.checked = localStorage.getItem("openNewTab") === "true";
 const showNames = document.getElementById("show-names");
 
 showNames.checked = localStorage.getItem("showNames") === "true";   
-
+// use of backup if sav dats invalid
 
 function readJSON (value, fallback) {
     try {
@@ -260,6 +262,40 @@ function saveShortcuts() {
     );
 }
 
+function moveShortcut(from, to) {
+    if (!Number.isInteger(from)) return;
+    if (from < 0 || from >= shortcuts.length) return;
+    if (to < 0 || to >= shortcuts.length) return;
+    if (from === to) return;
+
+    const item = shortcuts[from];
+    shortcuts.splice(from, 1);
+    shortcuts.splice(to, 0, item);
+
+    saveShortcuts();
+    renderShortcuts();
+
+    shortcutsList.children[to].focus();
+}
+
+function removeShortcut(index) {
+    if (!confirm("Remove shortcut")) return;
+
+    shortcuts.splice(index, 1);
+
+    saveShortcuts();
+    renderShortcuts();
+
+    const next = shortcutsList.children[index] || shortcutsList.lastElementChild;
+
+    if (next) {
+        next.focus();
+    } else {
+        addButton.focus();
+    }
+}
+
+// Display rearange shrtcuts
 function renderShortcuts() {
     shortcutsList.replaceChildren();
     
@@ -268,7 +304,7 @@ function renderShortcuts() {
 
     link.href = shortcut.url;
     link.className = "shortcut";
-    link.title = shortcut.name;
+    link.title = shortcut.name + " | Shift + Left/Right to move | Delete to remove";
     if (openNewTab.checked) {
         link.target = "_blank";
         link.rel = "noopener";
@@ -321,33 +357,35 @@ function renderShortcuts() {
 
     if(!data) return;
     const from = Number(data);
-
-    if(!Number.isInteger(from)) return;
-    if(from < 0 || from >= shortcuts.length) return;
-    if(from === index) return;
-
-
-    const item = shortcuts[from];
-    shortcuts.splice(from, 1);
-    shortcuts.splice(index, 0, item); 
-    
-
-    saveShortcuts();
-    renderShortcuts();
-    };
+    moveShortcut(from, index);
+};
 
 
     link.oncontextmenu = (e) =>{
         e.preventDefault();
 
-        if (confirm("Remove shortcut?")) {
-            shortcuts.splice(index, 1);
-            saveShortcuts();
-            renderShortcuts();
-        }
+       removeShortcut(index);
     }; 
 
     shortcutsList.appendChild(link);
+    link.onkeydown = (e) => {
+        if (editing || e.altKey || e.ctrlKey || e.metaKey) return;
+
+        if (e.key === "Delete" && !e.repeat) {
+            e.preventDefault();
+            removeShortcut(index);
+        }
+
+        if (e.shiftKey && e.key === "ArrowLeft") {
+            e.preventDefault();
+            moveShortcut(index, index - 1);
+        }
+
+        if (e.shiftKey && e.key === "ArrowRight") {
+            e.preventDefault();
+            moveShortcut(index, index + 1);
+        }
+    }
     });
 }
 
@@ -401,7 +439,7 @@ shortcutForm.reset();
 dialog.close();
 
 });
-
+// keyboard shrtcut for keyboard warriors
 document.addEventListener("keydown", (e) => {
     if(editing) {
         if (e.key === "Escape") {
@@ -417,7 +455,7 @@ if (form.hidden || document.activeElement === input) return;
 e.preventDefault();
 input.focus();
 });
-
+// made settings menu into tab earlier was shity
 const settings = document.getElementById("settings-dialog");
 
 document.getElementById("settings-button").onclick = () => {
@@ -448,7 +486,7 @@ for (const tab of tabs) {
     });
 }
 
-
+// heck yea wallpapers
 const wallpaperInput = document.getElementById("wallpaper-input");
 const wallpaperGallery = document.getElementById("wallpaper-gallery");
 const defaultWallpapers = [
@@ -456,13 +494,13 @@ const defaultWallpapers = [
     "assets/wallpaper2.webp",
     "assets/wallpaper3.webp"
 ];
-
+// Each wallpaer has its own settings
 function wallpaperKey() {
     const selected = localStorage.getItem("selectedWallpaper") ?? defaultWallpapers[0];
 
     return "wallpaperSettings:" + selected;
 }
-
+// store ur custom wallpaers upploaded in indexdb
 let db;
 const request = indexedDB.open("Mao", 1);
 
@@ -512,9 +550,42 @@ function applyWallpaper(file) {
     wallpaperUrl = URL.createObjectURL(file);
     document.body.style.setProperty("--wallpaper", `url("${wallpaperUrl}")`);
 } 
+// load wallpapers nd build gallery
+    const wallpaperOptions = new Map();
 
-function loadWallpaper() {
-    loadWallpaperSettings();
+    function setupWallpaperButton(button, key, file) {
+        wallpaperOptions.set(key, {button, file});
+
+        button.onclick = function () {
+        if (button.classList.contains("selected")) return;
+        localStorage.removeItem("wallpaper");
+        localStorage.setItem("selectedWallpaper", key);
+        showWallpaper(key);    
+
+};
+    }
+
+    function showWallpaper(key) {
+        const option = wallpaperOptions.get(key);
+        if (!option) return;
+
+        const previous = wallpaperGallery.querySelector(".selected");
+        if (previous) previous.classList.remove("selected");
+        option.button.classList.add("selected");
+        if (option.file) {
+            applyWallpaper(option.file);
+        } else {
+            if (wallpaperUrl) {
+                URL.revokeObjectURL(wallpaperUrl);
+                wallpaperUrl = null;
+            }
+            document.body.style.setProperty("--wallpaper", 'url("' + key + '")');
+        } 
+
+        loadWallpaperSettings();
+    }
+ 
+    function loadWallpaper() {
     if (!db) return;
     const transaction = db.transaction("wallpapers");
     const store = transaction.objectStore("wallpapers");
@@ -522,7 +593,8 @@ function loadWallpaper() {
     const images = store.getAll();
 
     images.onsuccess = () => {
-wallpaperGallery.innerHTML = "";
+wallpaperGallery.replaceChildren();
+wallpaperOptions.clear();
 
 let selected = localStorage.getItem("selectedWallpaper");
 
@@ -537,26 +609,9 @@ defaultWallpapers.forEach((wallpaper, index) => {
     img.src = wallpaper;
     img.alt = "Wallpaper " + (index + 1);
     
-    if (selected === wallpaper) {
-        button.classList.add("selected");
+    setupWallpaperButton(button, wallpaper);
 
-        if (wallpaperUrl) {
-            URL.revokeObjectURL(wallpaperUrl);
-            wallpaperUrl = null;
-        }
-
-        document.body.style.setProperty("--wallpaper", `url("${wallpaper}")`);
-
-    }
-
-    button.onclick = () => {
-        if (button.classList.contains("selected")) return;
-        localStorage.removeItem("wallpaper");
-        localStorage.setItem("selectedWallpaper", wallpaper);
-        loadWallpaper();
-    };
-
-    button.appendChild(img);
+       button.appendChild(img);
     wallpaperGallery.appendChild(button);
 });
 
@@ -566,10 +621,7 @@ for (let i = 0; i < images.result.length; i++ ) {
     const wallpaperID = keys.result[i];
     const button = document.createElement("button");
     const img = document.createElement("img");
-    if (wallpaperID === Number(selected)) {
-        button.classList.add("selected");
-        applyWallpaper(file);
-    } 
+    setupWallpaperButton(button, String(wallpaperID), file);
     img.src = URL.createObjectURL(file);
     img.alt = file.name;
 
@@ -579,12 +631,7 @@ for (let i = 0; i < images.result.length; i++ ) {
 
     img.onerror = img.onload;
 
-button.onclick = () => {
-    if (button.classList.contains("selected")) return;
-   localStorage.removeItem("wallpaper");
-    localStorage.setItem("selectedWallpaper", wallpaperID);
-    loadWallpaper();
-};
+
  button.oncontextmenu = (e) => {
     e.preventDefault();
   
@@ -610,6 +657,12 @@ button.onclick = () => {
     button.appendChild(img);
     wallpaperGallery.appendChild(button);
 }
+
+if (selected) {
+    showWallpaper(selected);
+} else {
+    loadWallpaperSettings();
+}
 document.body.classList.add("wallpaper-ready");
     };
 }
@@ -620,7 +673,7 @@ if (savedWallpaper) {
     document.body.style.setProperty("--wallpaper", `url("${savedWallpaper}")`);
     
 }
-
+// wallpaer adjustments!
 const wallpaperSliders = document.querySelectorAll(
     'input[type="range"][id^="wallpaper-"]'
 );
@@ -678,7 +731,7 @@ document.getElementById("reset-wallpaper").onclick = () => {
     wallpaperInput.value = "";
     loadWallpaper();
 };
-
+// wallpaper dimming ts is such a cool ft
 const dimToggle = document.getElementById("dim-wallpaper");
 
 function applyDimming(enabled) {
@@ -697,9 +750,18 @@ window.addEventListener("storage", (e) =>  {
     loadWallpaperSettings();
    }
 
-    if (e.key === "selectedWallpaper" || e.key === "deletedWallpaper") {
-       loadWallpaper();
+    if (e.key === "selectedWallpaper") {
+        if (wallpaperOptions.has(e.newValue)) {
+            showWallpaper(e.newValue);
+        } else {
+            loadWallpaper();
+        }
     }
+
+if (e.key === "deletedWallpaper") {
+    loadWallpaper();
+}
+
     if (e.key !== "wallpaper") return;
 
     if (e.newValue) {
@@ -722,7 +784,7 @@ function applyDimIntensity(value) {
         value / 100
     );
 }
-
+// old wallpaer settings to new format
 if (!localStorage.getItem("wallpaperSettingsMigrated")) {
     if (!localStorage.getItem(wallpaperKey())) {
         dimToggle.checked = localStorage.getItem("dimWallpaper") === "true";
@@ -740,7 +802,7 @@ dimIntensity.addEventListener("input", () => {
     saveWallpaperSettings();
 });
 
-
+// more shit and GLASS EFFECT!!!!!!!!!!
 const appearance = document.getElementById("appearance");
 
 function applyAppearance(mode) {
@@ -802,9 +864,7 @@ window.addEventListener("storage", (e) => {
    }
 });
 
-
-
-
+// Widget visibilty
 const showClock = document.getElementById("show-clock");
 const showDate = document.getElementById("show-date");
 
@@ -812,30 +872,6 @@ function applyVisibility() {
     clock.hidden = !showClock.checked;
     dateText.hidden = !showDate.checked;
 }
-
-showClock.addEventListener("change", () => {
-    localStorage.setItem("showClock", showClock.checked);
-    applyVisibility();
-});
-
-showDate.addEventListener("change", () => {
-    localStorage.setItem("showDate", showDate.checked);
-    applyVisibility();
-});
-
-showClock.checked = localStorage.getItem("showClock") !== "false";
-showDate.checked = localStorage.getItem("showDate") !== "false";
-
-applyVisibility();
-
-window.addEventListener("storage", (e) => {
-
-    if (e.key === "showClock" || e.key === "showDate") {
-        showClock.checked = localStorage.getItem("showClock") !== "false";
-        showDate.checked = localStorage.getItem("showDate") !== "false";
-     applyVisibility();
-    }
-});
 
 const showSearch = document.getElementById("show-search");
 const showShortcuts = document.getElementById("show-shortcuts");
@@ -847,11 +883,27 @@ function applyWidgetVisibility() {
     loadPosition(form);
     loadPosition(shortcutsWidget);
 }
+function loadVisibility() {
+    showClock.checked = localStorage.getItem("showClock") !== "false";
+    showDate.checked = localStorage.getItem("showDate") !== "false";
+    showSearch.checked = localStorage.getItem("showSearch") !== "false";
+    showShortcuts.checked = localStorage.getItem("showShortcuts") !== "false";
 
-showSearch.checked = localStorage.getItem("showSearch") !=="false";
-showShortcuts.checked = localStorage.getItem("showShortcuts") !=="false";
+    applyVisibility();
+    applyWidgetVisibility();
+}
 
-applyWidgetVisibility();
+loadVisibility();
+
+showClock.addEventListener("change", () => {
+    localStorage.setItem("showClock", showClock.checked);
+    applyVisibility();
+});
+
+showDate.addEventListener("change", () => {
+    localStorage.setItem("showDate", showDate.checked);
+    applyVisibility();
+});
 
 showSearch.addEventListener("change", () => {
     localStorage.setItem("showSearch", showSearch.checked);
@@ -864,7 +916,7 @@ showShortcuts.addEventListener("change", () => {
 });
 
 const searchWidth = document.getElementById("search-width");
-
+// search bar settings
 function applySearchWidth(value) {
     searchWidth.value = value;
     form.style.setProperty("--search-width", value + "px");
@@ -908,16 +960,11 @@ showSearchIcon.addEventListener("change", () => {
 });
 
 window.addEventListener("storage", (e) => {
-    if (e.key === "showSearch") {
-        showSearch.checked = e.newValue !== "false";
-        applyWidgetVisibility();
-    }
-
-    if (e.key === "showShortcuts") {
-        showShortcuts.checked = e.newValue !== "false";
-        applyWidgetVisibility();
-    }
-
+   if (e.key === "showClock" || e.key === "showDate" ||
+       e.key === "showSearch" || e.key === "showShortcuts") {
+        loadVisibility();
+       }
+   
     if (e.key === "searchWidth") {
         applySearchWidth(e.newValue ?? 520);
     }
@@ -930,7 +977,7 @@ window.addEventListener("storage", (e) => {
         applySearchIcon(e.newValue !== "false");
     }
 });
-
+// Layout controls also cool!
 const editLayout = document.getElementById("edit-layout");
 const doneLayout = document.getElementById("done-layout");
 const resetLayout = document.getElementById("reset-layout");
@@ -939,7 +986,7 @@ const clockWidget = document.getElementById("clock-widget");
 const textWidget = document.getElementById("text-widget");
 const widgets = [clockWidget, form, shortcutsWidget, textWidget];
 let editing = false;
-
+// Custom text for us/israel to bomb kind and loving people
 const showText = document.getElementById("show-text");
 const customText = document.getElementById("custom-text");
 const textFont = document.getElementById("text-font");
@@ -991,7 +1038,7 @@ window.addEventListener("storage", (e) => {
         }
     }
 });
-
+// layout eddit by draging also cool asf
 editLayout.addEventListener("click", () =>{
     editing = true;
     settings.close();
@@ -1035,7 +1082,8 @@ const maxY = window.innerHeight - activeWidget.offsetHeight;
 
 const centerX = maxX / 2;
 const centreY = maxY / 2;
-
+// snap to centre when within 8px like how capitalists snap to third world
+// country to brutally cripple the workers in conditions worse than slavery?
 if (Math.abs(x - centerX) <= 8) {
     x = centerX;
 }
@@ -1066,7 +1114,7 @@ function finishEditing() {
     document.body.classList.remove("editing");
     doneLayout.hidden =true;
 }
-
+// Save relative pos so they work with diff scrn size
 function savePosition(widget) {
     const maxX = window.innerWidth - widget.offsetWidth;
     const maxY = window.innerHeight - widget.offsetHeight;
@@ -1078,7 +1126,7 @@ function savePosition(widget) {
 
    localStorage.setItem(widget.id, JSON.stringify(position)); 
 }
-
+// Restore saved pos widget
 function loadPosition(widget) {
     const position = readJSON(localStorage.getItem(widget.id), null);
 
@@ -1091,7 +1139,8 @@ function loadPosition(widget) {
         widget.style.left = position.x * maxX + "px";
         widget.style.top = position.y * maxY + "px";
     } else {
-        widget.style.left = position.left;
+        //support older saved postions
+        widget.style.left = position.left; 
         widget.style.top = position.top;
     }
 
@@ -1100,6 +1149,7 @@ function loadPosition(widget) {
 
     keepInsideScreen(widget);
 }
+// reposition widgets when their size changes
 widgets.forEach(loadPosition);
 const widgetObserver = new ResizeObserver((entries) => {
     for (const entry of entries) {
@@ -1122,7 +1172,7 @@ function stopDragging() {
     activeWidget.classList.remove("moving");
     activeWidget = null;
 }
-
+// reset widget position
 function resetPosition(widget) {
     widget.style.left ="";
     widget.style.top ="";
@@ -1136,7 +1186,7 @@ resetLayout.addEventListener("click", () => {
         resetPosition(widget);
     });
 });
-
+// Syn widget pos accros tabs
 window.addEventListener("storage", (e) =>{
     widgets.forEach((widget) => {
         if (e.key !== widget.id) return;
@@ -1147,7 +1197,7 @@ window.addEventListener("storage", (e) =>{
         }
     });
 });
-
+// keep widgets innside screen
 function keepInsideScreen(widget) {
     if (!widget.style.left || widget.hidden) return;
 
@@ -1165,7 +1215,7 @@ function keepInsideScreen(widget) {
 
 window.addEventListener("resize", ()  => {
     widgets.forEach(loadPosition);
-});
+});// Shrtcut size, spacing and icon style 
 const shortcutSize = document.getElementById("shortcut-size");
 const shortcutSpacing = document.getElementById("shortcut-spacing");
 const iconStyle = document.getElementById("icon-style");
@@ -1219,7 +1269,7 @@ window.addEventListener("storage", (e) => {
         iconStyle.value = e.newValue ?? "bare";
         applyShortcutStyle();
     }
-});
+});// shortcut prefernce
 openNewTab.addEventListener("change", () => {
     localStorage.setItem("openNewTab", openNewTab.checked);
     renderShortcuts();
