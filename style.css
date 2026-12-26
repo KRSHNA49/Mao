@@ -53,6 +53,9 @@ body.wallpaper-ready {
    color: white;
    font-size: 15px;
    outline: none;
+   transition: background 0.2s ease,
+               border-color 0.2s ease,
+               box-shadow 0.2s ease;
 }
 
 #search-icon {
@@ -126,17 +129,24 @@ body.wallpaper-ready {
     display: none;
 }
 
+#settings-button,
 #add-shortcut {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 28px;
-  cursor: pointer;
+   background: none;
+   border: none;
+   color: white;
+   cursor: pointer;
+}
+
+#add-shortcut {
+    font-size: 28px;
   opacity: 0.7;
+  transition: opacity 0.2s ease,
+              transform 0.2s ease;
 }
 
 #add-shortcut:hover {
     opacity: 1;
+    transform: scale(1.1);
 }
 
 dialog {
@@ -154,7 +164,9 @@ dialog::backdrop {
     background: #00000050;
 }
 
-#shortcut-form {
+#shortcut-form, 
+#settings-dialog[open],
+.settings-section:not([hidden]) {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -245,11 +257,7 @@ body.dimmed::before {
     position: fixed;
     bottom: 20px;
     left: 20px;
-    background: none;
-    border: none;
-    color: white;
     font-size: 26px;
-    cursor: pointer;
     transition: transform 0.2s;
 
 }
@@ -266,12 +274,6 @@ body.dimmed::before {
     border-radius: 8px;
     padding: 8px 12px;
     cursor: pointer;
-}
-
-#settings-dialog[open] {
-    display:flex;
-    flex-direction: column;
-    gap: 12px;
 }
 
 #settings-dialog button:hover,
@@ -308,19 +310,10 @@ body.dimmed::before {
 }
 
 #settings-dialog label:has(input[type="checkbox"]) {
-    display: flex;
-    align-items: center;
     flex-direction: row-reverse;
-    justify-content: space-between;
     gap: 10px;
     cursor: pointer;
 }
-
-#settings-dialog input[type="checkbox"] {
-    accent-color: white;
-    cursor: pointer;
-} 
-
 
 #settings-dialog input[type="range"] {
     width: 100%;
@@ -328,15 +321,11 @@ body.dimmed::before {
     cursor: pointer;
 }
 
- body.plain #search-input{
+body.plain #search-input,
+body.plain dialog{
     background: #222;
     backdrop-filter: none;
- }
-
- body.plain dialog {
-    background: #222;
-    backdrop-filter: none;
- }
+}
 
  #settings-dialog select {
     background: #222;
@@ -514,8 +503,9 @@ body.editing .moving {
    color: white;
    background: #ffffff15;
 }
-
-#settings-dialog label:has(span) {
+#settings-dialog label:has(input[type="checkbox"]),
+#settings-dialog label:has(span),
+.settings-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -551,21 +541,6 @@ body:not(.dimmed) #settings-dialog label[for="dim-intensity"] {
 
 dialog[open] {
     animation: openDialog 0.2s ease;
-}
-
-#search-input {
-    transition: background 0.2s ease,
-                border-color 0.2s ease,
-                box-shadow 0.2s ease;
-}
-#add-shortcut {
-    transition: opacity 0.2s ease,
-                transform 0.2s ease;            
-            
-}
-
-#add-shortcut:hover {
-    transform: scale(1.1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -648,16 +623,8 @@ body.circle .shortcut img {
     border-bottom-color: white;
 }
 
-.settings-section:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
 
 .settings-row {
-    display:flex;
-    align-items: center;
-    justify-content: space-between;
     gap: 12px;
 }
 
@@ -668,7 +635,7 @@ body.circle .shortcut img {
 
 .visibility {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px 24px;
 }
 
@@ -678,12 +645,14 @@ body.circle .shortcut img {
     }
 }
 #settings-dialog input[type="checkbox"] {
+    cursor: pointer;
     appearance: none;
     width: 34px;
     height: 20px;
     background: #555b65;
     border-radius: 20px;
     position: relative;
+    flex-shrink: 0;
     transition: background 0.2s;
 }
 
@@ -707,3 +676,16 @@ body.circle .shortcut img {
     transform: translateX(14px);
 }
 
+@media (prefers-reduced-motion: reduce) {
+    #settings-dialog input[type="checkbox"],
+    #settings-dialog input[type="checkbox"]::before,
+    #settings-dialog button,
+    #settings-dialog select {
+        transition: none;
+    }
+}
+
+#settings-dialog input[type="checkbox"]:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px; 
+}

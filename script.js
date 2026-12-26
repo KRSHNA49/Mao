@@ -70,7 +70,17 @@ function updateClock() {
 }
 
 updateClock();
-setInterval(updateClock, 1000);
+let clockTimer = setInterval(updateClock, 1000);
+
+document.addEventListener("visibilitychange", () => {
+    clearInterval(clockTimer);
+
+    if (!document.hidden) {
+        updateClock();
+        clockTimer = setInterval(updateClock, 1000); 
+    }
+});
+
 clockFormat.addEventListener("change", () => {
     
     localStorage.setItem("clockFormat", clockFormat.value);
