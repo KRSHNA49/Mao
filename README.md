@@ -72,7 +72,9 @@ No external dependencies or build tools required.
 All u need is a Chromium-based browser :)
 
 
-[Instalation video](./docs/Mao-install.mp4)
+https://github.com/user-attachments/assets/1588d791-8059-4773-adce-d479d2372874
+
+[Download the installation video](https://github.com/KRSHNA49/Mao/releases/download/v0.1.0/Mao-install.mp4)
 
 
 1. Go to [Releases](https://github.com/KRSHNA49/Mao/releases/latest) and download the Mao ZIP.
@@ -91,7 +93,9 @@ Dont delete the extracted folder afterwards or Mao will stop working :)
 Theres a evry feature that u probaly need pls forgive me if there is int dont bomb my house.
 thers too much to write pls watch the video dont hurt me
 
-[feature walkthrough](./docs/Mao-walkthrough.mp4)
+https://github.com/user-attachments/assets/d55f4e1d-59d9-4e5c-922f-1881ee10ddb5
+
+[Download the feature walkthrough](https://github.com/KRSHNA49/Mao/releases/download/v0.1.0/Mao-walkthrough.mp4)
 
 ## Keyboard shortcuts (for keyboard warriors)
 
