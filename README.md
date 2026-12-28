@@ -148,3 +148,7 @@ The more complex stuff like wallpaper storage, widget positioning and cross-tab 
 Since i kept adding random features without planning anything my code became an absolute mess. AI helped me identify my mistakes, debug and simplify things.
 
 Anyways i genuinely learned a lot making this project and im pretty happy with how it turned out :)
+
+## Privacy
+
+Mao stores your settings and customisations locally in your browser. It doesn't collect personal data or use any analytics or tracking services.
